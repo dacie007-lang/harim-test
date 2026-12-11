@@ -426,6 +426,32 @@
                 <input type="file" id="pdf-file-input" accept="application/pdf,.pdf" class="hidden" onchange="handleLocalPdfUpload(event)">
             </div>
 
+            <!-- PDF 본문 키워드 검색 바 -->
+            <div class="mb-3 space-y-2">
+                <div class="flex items-center gap-1.5">
+                    <div class="relative flex-1">
+                        <input id="pdf-search-input" type="text" placeholder="PDF 본문 키워드 검색 (예: 포괄수가제, 로머, 식중독, DO)" onkeydown="if(event.key==='Enter') searchPdfText()" class="w-full pl-8 pr-7 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">🔍</span>
+                        <button id="btn-pdf-search-clear" onclick="clearPdfSearch()" class="hidden absolute right-2 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600">✕</button>
+                    </div>
+                    <button onclick="searchPdfText()" class="px-3.5 py-2 rounded-xl bg-slate-800 dark:bg-slate-700 text-white text-xs font-bold shrink-0 active:scale-95 transition">
+                        검색
+                    </button>
+                </div>
+
+                <!-- 검색 결과 네비게이션 및 미리보기 목록 -->
+                <div id="pdf-search-results-box" class="hidden bg-amber-50/90 dark:bg-slate-900 border border-amber-200 dark:border-amber-800/60 rounded-2xl p-2.5 space-y-2">
+                    <div class="flex items-center justify-between text-[11px]">
+                        <span id="pdf-search-status" class="font-extrabold text-amber-900 dark:text-amber-300">검색 결과 0건</span>
+                        <div class="flex items-center gap-1">
+                            <button onclick="navigatePdfSearchMatch(-1)" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-amber-200 dark:border-slate-700 font-bold text-slate-700 dark:text-slate-200">◀ 이전</button>
+                            <button onclick="navigatePdfSearchMatch(1)" class="px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 border border-amber-200 dark:border-slate-700 font-bold text-slate-700 dark:text-slate-200">다음 ▶</button>
+                        </div>
+                    </div>
+                    <div id="pdf-search-snippets" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+                </div>
+            </div>
+
             <!-- 단원별 1초 바로가기 목차 바 -->
             <div class="mb-3">
                 <div class="flex items-center justify-between mb-1.5 px-0.5">
@@ -1880,7 +1906,7 @@
                     };
                 }
             } catch (e) {
-                // 스토리지 읽기 오류 시 기본값 유지
+                // 로컬스토리지 접근 불가 시 기본 상태 유지
             }
             applyDarkMode(appState.darkMode);
         }
@@ -1889,7 +1915,7 @@
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
             } catch (e) {
-                // 용량 초과 등 예외 무시
+                // 저장 용량 초과 등 예외 무시
             }
         }
 
@@ -2636,24 +2662,40 @@ ${notesContext}
 ]`;
 
             try {
-                const response = await fetch(
-                    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`,
-                    {
-                        method: "POST",
-                        headers: { "Content-Type": "application/json" },
-                        body: JSON.stringify({
-                            contents: [{ parts: [{ text: prompt }] }],
-                            generationConfig: {
-                                temperature: 0.75,
-                                responseMimeType: "application/json"
-                            }
-                        })
-                    }
-                );
+                const candidateModels = ["gemini-3.5-flash-lite", "gemini-3-flash-preview"];
+                let response = null;
+                let lastErrorMessage = "";
 
-                if (!response.ok) {
-                    const errData = await response.json().catch(() => ({}));
-                    throw new Error(errData?.error?.message || `API 호출 실패 (HTTP ${response.status})`);
+                for (const modelName of candidateModels) {
+                    const res = await fetch(
+                        `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${encodeURIComponent(apiKey)}`,
+                        {
+                            method: "POST",
+                            headers: { "Content-Type": "application/json" },
+                            body: JSON.stringify({
+                                contents: [{ parts: [{ text: prompt }] }],
+                                generationConfig: {
+                                    temperature: 0.75,
+                                    responseMimeType: "application/json"
+                                }
+                            })
+                        }
+                    );
+
+                    if (res.ok) {
+                        response = res;
+                        break;
+                    } else {
+                        const errData = await res.json().catch(() => ({}));
+                        lastErrorMessage = errData?.error?.message || `API 호출 실패 (HTTP ${res.status})`;
+                        if (res.status !== 404 && !lastErrorMessage.includes("no longer available") && !lastErrorMessage.includes("not found")) {
+                            throw new Error(lastErrorMessage);
+                        }
+                    }
+                }
+
+                if (!response) {
+                    throw new Error(lastErrorMessage || "사용 가능한 Gemini 모델을 찾지 못했습니다.");
                 }
 
                 const result = await response.json();
@@ -2741,6 +2783,8 @@ ${notesContext}
             "보건행정": [
                 "./보건행정_최합노트.pdf",
                 "./보건행정 최합노트.pdf",
+                "./보건행정 취합노트.pdf",
+                "./보건행정_취합노트.pdf",
                 "./보건행정_요약집.pdf"
             ]
         };
@@ -2751,7 +2795,11 @@ ${notesContext}
             currentPage: 1,
             totalPages: 0,
             zoomScale: 1.0,
-            renderTask: null
+            renderTask: null,
+            pageTextCache: {},
+            searchQuery: "",
+            searchMatches: [],
+            currentMatchIdx: -1
         };
 
         function openPdfDatabase() {
@@ -2821,6 +2869,10 @@ ${notesContext}
         async function openPdfViewer(subject) {
             pdfViewerState.subject = subject;
             pdfViewerState.zoomScale = 1.0;
+            pdfViewerState.pageTextCache = {};
+            pdfViewerState.searchMatches = [];
+            pdfViewerState.currentMatchIdx = -1;
+            document.getElementById("pdf-search-results-box").classList.add("hidden");
 
             ["공중보건", "보건행정"].forEach(s => {
                 const tab = document.getElementById(`pdf-tab-${s}`);
@@ -2880,7 +2932,13 @@ ${notesContext}
                     setPdfUiState("empty");
                     return;
                 }
-                const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+                const dataCopy = new Uint8Array(arrayBuffer.slice(0));
+                const loadingTask = pdfjsLib.getDocument({
+                    data: dataCopy,
+                    cMapUrl: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/",
+                    cMapPacked: true,
+                    standardFontDataUrl: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/"
+                });
                 const pdfDoc = await loadingTask.promise;
                 pdfViewerState.pdfDoc = pdfDoc;
                 pdfViewerState.totalPages = pdfDoc.numPages;
@@ -2891,6 +2949,10 @@ ${notesContext}
                 document.getElementById("pdf-total-pages").textContent = pdfDoc.numPages;
                 setPdfUiState("ready");
                 await renderPdfPage(pdfViewerState.currentPage);
+
+                if (pdfViewerState.searchQuery) {
+                    searchPdfText();
+                }
             } catch (err) {
                 showToast("PDF 파일을 읽는 중 오류가 발생했습니다.");
                 setPdfUiState("empty");
@@ -2906,7 +2968,9 @@ ${notesContext}
             const ctx = canvas.getContext("2d");
 
             const unscaledViewport = page.getViewport({ scale: 1.0 });
-            const containerWidth = Math.max(280, wrapper.clientWidth - 16);
+            const appContainer = document.getElementById("app");
+            const rawWidth = wrapper.clientWidth || (appContainer ? appContainer.clientWidth - 34 : window.innerWidth - 48);
+            const containerWidth = Math.max(280, rawWidth - 16);
             const fitScale = containerWidth / unscaledViewport.width;
             const finalScale = fitScale * pdfViewerState.zoomScale;
             const dpr = Math.min(window.devicePixelRatio || 1, 2.5);
@@ -2916,6 +2980,11 @@ ${notesContext}
             canvas.height = Math.floor(viewport.height);
             canvas.style.width = `${Math.floor(viewport.width / dpr)}px`;
             canvas.style.height = `${Math.floor(viewport.height / dpr)}px`;
+
+            ctx.save();
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.restore();
 
             if (pdfViewerState.renderTask) {
                 try { pdfViewerState.renderTask.cancel(); } catch (e) {}
@@ -2928,6 +2997,22 @@ ${notesContext}
 
             try {
                 await pdfViewerState.renderTask.promise;
+
+                if (pdfViewerState.searchQuery) {
+                    const qLower = pdfViewerState.searchQuery.toLowerCase();
+                    const textContent = await page.getTextContent();
+                    ctx.save();
+                    ctx.fillStyle = "rgba(250, 204, 21, 0.45)";
+                    textContent.items.forEach(item => {
+                        if (item.str && item.str.toLowerCase().includes(qLower) && Array.isArray(item.transform)) {
+                            const tx = pdfjsLib.Util.transform(viewport.transform, item.transform);
+                            const fontHeight = Math.max(10, Math.hypot(tx[2], tx[3]));
+                            const itemWidth = Math.max(16, (item.width || 20) * viewport.scale);
+                            ctx.fillRect(tx[4], tx[5] - fontHeight * 0.9, itemWidth, fontHeight * 1.15);
+                        }
+                    });
+                    ctx.restore();
+                }
             } catch (e) {
                 // 취소된 이전 렌더링 무시
             }
@@ -2940,6 +3025,125 @@ ${notesContext}
             if (!appState.pdfLastPage) appState.pdfLastPage = {};
             appState.pdfLastPage[pdfViewerState.subject] = pageNum;
             saveAppState();
+        }
+
+        async function extractAllPdfPageTexts() {
+            if (!pdfViewerState.pdfDoc) return;
+            const total = pdfViewerState.totalPages;
+            for (let p = 1; p <= total; p++) {
+                if (pdfViewerState.pageTextCache[p] !== undefined) continue;
+                try {
+                    const page = await pdfViewerState.pdfDoc.getPage(p);
+                    const tc = await page.getTextContent();
+                    const combined = tc.items.map(it => it.str || "").join(" ").replace(/\s+/g, " ").trim();
+                    pdfViewerState.pageTextCache[p] = combined;
+                } catch (e) {
+                    pdfViewerState.pageTextCache[p] = "";
+                }
+            }
+        }
+
+        async function searchPdfText() {
+            const inputEl = document.getElementById("pdf-search-input");
+            const clearBtn = document.getElementById("btn-pdf-search-clear");
+            const resultsBox = document.getElementById("pdf-search-results-box");
+            const statusEl = document.getElementById("pdf-search-status");
+            const snippetsEl = document.getElementById("pdf-search-snippets");
+
+            const query = (inputEl.value || "").trim();
+            pdfViewerState.searchQuery = query;
+
+            if (!query) {
+                clearPdfSearch();
+                return;
+            }
+
+            clearBtn.classList.remove("hidden");
+
+            if (!pdfViewerState.pdfDoc) {
+                showToast("먼저 PDF 파일을 불러온 뒤 검색해 주세요!");
+                return;
+            }
+
+            resultsBox.classList.remove("hidden");
+            statusEl.textContent = "⏳ 전체 페이지 텍스트 분석 중...";
+            snippetsEl.innerHTML = "";
+
+            await extractAllPdfPageTexts();
+
+            const qLower = query.toLowerCase();
+            const matches = [];
+
+            for (let p = 1; p <= pdfViewerState.totalPages; p++) {
+                const fullText = pdfViewerState.pageTextCache[p] || "";
+                const lowerText = fullText.toLowerCase();
+                const foundIdx = lowerText.indexOf(qLower);
+                if (foundIdx !== -1) {
+                    const start = Math.max(0, foundIdx - 14);
+                    const end = Math.min(fullText.length, foundIdx + query.length + 22);
+                    const snippet = (start > 0 ? "..." : "") + fullText.slice(start, end) + (end < fullText.length ? "..." : "");
+                    matches.push({ page: p, snippet });
+                }
+            }
+
+            pdfViewerState.searchMatches = matches;
+
+            if (matches.length === 0) {
+                pdfViewerState.currentMatchIdx = -1;
+                statusEl.textContent = `'${query}' 검색 결과 0건 (이미지 스캔 페이지는 검색 제외)`;
+                renderPdfPage(pdfViewerState.currentPage);
+                return;
+            }
+
+            pdfViewerState.currentMatchIdx = 0;
+            renderPdfSearchBadges();
+            jumpToPdfPage(matches[0].page);
+        }
+
+        function renderPdfSearchBadges() {
+            const statusEl = document.getElementById("pdf-search-status");
+            const snippetsEl = document.getElementById("pdf-search-snippets");
+            const matches = pdfViewerState.searchMatches;
+            const cur = pdfViewerState.currentMatchIdx;
+
+            statusEl.textContent = `검색 결과 ${cur + 1} / ${matches.length}페이지 일치`;
+            snippetsEl.innerHTML = "";
+
+            matches.forEach((m, idx) => {
+                const btn = document.createElement("button");
+                btn.type = "button";
+                btn.className = idx === cur
+                    ? "px-2.5 py-1.5 rounded-xl bg-amber-500 text-white text-[11px] font-extrabold whitespace-nowrap shrink-0 shadow-2xs"
+                    : "px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-amber-200 dark:border-slate-700 text-[11px] font-medium text-slate-700 dark:text-slate-200 whitespace-nowrap shrink-0";
+                btn.textContent = `${m.page}p · ${m.snippet}`;
+                btn.onclick = () => {
+                    pdfViewerState.currentMatchIdx = idx;
+                    renderPdfSearchBadges();
+                    jumpToPdfPage(m.page);
+                };
+                snippetsEl.appendChild(btn);
+            });
+        }
+
+        function navigatePdfSearchMatch(delta) {
+            const matches = pdfViewerState.searchMatches;
+            if (!matches || matches.length === 0) return;
+            pdfViewerState.currentMatchIdx = (pdfViewerState.currentMatchIdx + delta + matches.length) % matches.length;
+            renderPdfSearchBadges();
+            jumpToPdfPage(matches[pdfViewerState.currentMatchIdx].page);
+        }
+
+        function clearPdfSearch() {
+            const inputEl = document.getElementById("pdf-search-input");
+            if (inputEl) inputEl.value = "";
+            document.getElementById("btn-pdf-search-clear").classList.add("hidden");
+            document.getElementById("pdf-search-results-box").classList.add("hidden");
+            pdfViewerState.searchQuery = "";
+            pdfViewerState.searchMatches = [];
+            pdfViewerState.currentMatchIdx = -1;
+            if (pdfViewerState.pdfDoc) {
+                renderPdfPage(pdfViewerState.currentPage);
+            }
         }
 
         function changePdfPage(delta) {
