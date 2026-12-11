@@ -248,25 +248,25 @@
             <!-- 원본 PDF 필기노트 열람실 -->
             <section class="mb-6">
                 <div class="flex items-center justify-between mb-2.5 px-1">
-                    <h2 class="text-sm font-extrabold text-slate-800 dark:text-slate-200">📖 원본 PDF 필기노트 열람실</h2>
-                    <span class="text-[11px] text-slate-400">고화질 확대 · 단원 점프</span>
+                    <h2 class="text-sm font-extrabold text-slate-800 dark:text-slate-200">📖 합격 필기노트 & 요약집 열람실</h2>
+                    <span class="text-[11px] text-slate-400">키워드 검색 · 단원 점프</span>
                 </div>
                 <div class="grid grid-cols-2 gap-2.5">
-                    <button onclick="openPdfViewer('공중보건')" class="bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98]">
+                    <button onclick="openPhFullNote()" class="bg-emerald-50/90 dark:bg-emerald-950/30 border border-emerald-200/80 dark:border-emerald-800/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98]">
                         <div class="flex items-center justify-between mb-1">
                             <span class="text-lg">📗</span>
-                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-200/80 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200">151p 원본</span>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-200/80 dark:bg-emerald-900/70 text-emerald-800 dark:text-emerald-200">151p 원문내장</span>
                         </div>
                         <div class="font-extrabold text-sm text-emerald-900 dark:text-emerald-200">공중보건 요약집</div>
-                        <div class="text-[11px] text-emerald-700/80 dark:text-emerald-400 mt-0.5">표·그림·단원 바로가기</div>
+                        <div class="text-[11px] text-emerald-700/80 dark:text-emerald-400 mt-0.5">1~151p 전 단원·표·공식</div>
                     </button>
-                    <button onclick="openPdfViewer('보건행정')" class="bg-sky-50/90 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98]">
+                    <button onclick="openHaFullNote()" class="bg-sky-50/90 dark:bg-sky-950/30 border border-sky-200/80 dark:border-sky-800/50 rounded-2xl p-3.5 text-left transition active:scale-[0.98]">
                         <div class="flex items-center justify-between mb-1">
                             <span class="text-lg">📘</span>
-                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-200/80 dark:bg-sky-900/70 text-sky-800 dark:text-sky-200">62p 원본</span>
+                            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold bg-sky-200/80 dark:bg-sky-900/70 text-sky-800 dark:text-sky-200">62p 원문내장</span>
                         </div>
                         <div class="font-extrabold text-sm text-sky-900 dark:text-sky-200">보건행정 최합노트</div>
-                        <div class="text-[11px] text-sky-700/80 dark:text-sky-400 mt-0.5">손필기·비교표 원본 열람</div>
+                        <div class="text-[11px] text-sky-700/80 dark:text-sky-400 mt-0.5">1~62p 전 범위·비교표 수록</div>
                     </button>
                 </div>
             </section>
@@ -467,8 +467,9 @@
             <div class="flex-1 flex flex-col bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden min-h-[420px]">
                 <!-- 확대/축소 툴바 -->
                 <div id="pdf-zoom-toolbar" class="hidden flex items-center justify-between px-3.5 py-2 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200/80 dark:border-slate-700/80 text-xs">
-                    <span id="pdf-doc-label" class="font-bold text-slate-600 dark:text-slate-300 truncate max-w-[48%]">공중보건 요약집</span>
+                    <span id="pdf-doc-label" class="font-bold text-slate-600 dark:text-slate-300 truncate max-w-[38%]">공중보건 요약집</span>
                     <div class="flex items-center gap-1.5">
+                        <button id="btn-pdf-text-mode" onclick="togglePdfTextFallback()" class="px-2 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-200 border border-amber-200 dark:border-amber-800 font-bold text-[11px] active:scale-95">📝 텍스트 보기</button>
                         <button onclick="changePdfZoom(-0.25)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-extrabold text-sm active:scale-95">−</button>
                         <button onclick="resetPdfZoom()" id="pdf-zoom-level" class="px-2 py-1 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-bold text-[11px] tabular-nums">100%</button>
                         <button onclick="changePdfZoom(0.25)" class="w-7 h-7 rounded-lg bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 font-extrabold text-sm active:scale-95">＋</button>
@@ -507,6 +508,7 @@
                 <!-- 고화질 캔버스 렌더링 컨테이너 -->
                 <div id="pdf-canvas-wrapper" class="hidden flex-1 overflow-auto bg-slate-100 dark:bg-slate-950 p-2 flex justify-center items-start">
                     <canvas id="pdf-render-canvas" class="shadow-md rounded-lg bg-white max-w-none"></canvas>
+                    <div id="pdf-text-fallback-box" class="hidden w-full bg-white dark:bg-slate-900 rounded-2xl p-4 text-xs text-slate-800 dark:text-slate-200 leading-relaxed whitespace-pre-line border border-slate-200 dark:border-slate-800"></div>
                 </div>
 
                 <!-- 하단 페이지 이동 컨트롤 -->
@@ -528,47 +530,119 @@
                 </div>
             </div>
         </div>
+
+        <!-- ==================== VIEW 5: 보건행정 최합노트 원문 전체 열람실 (62p 전 범위) ==================== -->
+        <div id="view-ha-note" class="hidden flex-1 flex flex-col px-4 pt-4 pb-8 animate-slide-up">
+            <!-- 상단 네비게이션 -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <button onclick="showView('view-home')" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold shrink-0 active:scale-95 transition">
+                    ← 홈으로
+                </button>
+                <div class="text-center">
+                    <div class="text-xs font-extrabold text-sky-700 dark:text-sky-300">📘 보건행정 최합노트 (1~62p 원문)</div>
+                    <div class="text-[10px] text-slate-400">전 단원 필기·비교표·공식 100% 수록</div>
+                </div>
+                <button onclick="startQuiz('보건행정')" class="px-2.5 py-2 rounded-xl bg-sky-600 text-white text-xs font-bold shrink-0 shadow-2xs active:scale-95 transition">
+                    문제풀기 →
+                </button>
+            </div>
+
+            <!-- 실시간 본문 키워드 검색 -->
+            <div class="mb-3">
+                <div class="relative">
+                    <input id="ha-note-search-input" type="text" oninput="renderHaFullNote()" placeholder="최합노트 전체 검색 (예: 거버넌스, 베버리지, 브룸, 매트릭스, 전용)" class="w-full pl-8 pr-8 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-sky-500 shadow-2xs">
+                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">🔍</span>
+                    <button id="btn-ha-note-clear" onclick="clearHaNoteSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600">✕</button>
+                </div>
+                <div id="ha-note-search-count" class="hidden text-[11px] font-bold text-sky-600 dark:text-sky-400 mt-1 px-1"></div>
+            </div>
+
+            <!-- 1장~7장 단원별 1초 바로가기 바 -->
+            <div id="ha-note-chapter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3"></div>
+
+            <!-- 원문 노트 카드 리스트 -->
+            <div id="ha-note-content-list" class="space-y-4"></div>
+        </div>
+
+        <!-- ==================== VIEW 6: 공중보건 요약노트 원문 전체 열람실 (151p 전 범위) ==================== -->
+        <div id="view-ph-note" class="hidden flex-1 flex flex-col px-4 pt-4 pb-8 animate-slide-up">
+            <!-- 상단 네비게이션 -->
+            <div class="flex items-center justify-between gap-2 mb-3">
+                <button onclick="showView('view-home')" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs font-bold shrink-0 active:scale-95 transition">
+                    ← 홈으로
+                </button>
+                <div class="text-center">
+                    <div class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300">📗 2023 공중보건학 요약노트 (1~151p)</div>
+                    <div class="text-[10px] text-slate-400">전 단원 필기·표·역학/환경/식중독/영양 수록</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                    <button onclick="openPdfViewer('공중보건')" class="px-2 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-[11px] font-bold active:scale-95 transition">
+                        📄 PDF
+                    </button>
+                    <button onclick="startQuiz('공중보건')" class="px-2.5 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-2xs active:scale-95 transition">
+                        문제풀기 →
+                    </button>
+                </div>
+            </div>
+
+            <!-- 실시간 본문 키워드 검색 -->
+            <div class="mb-3">
+                <div class="relative">
+                    <input id="ph-note-search-input" type="text" oninput="renderPhFullNote()" placeholder="공중보건 전체 검색 (예: 알마아타, 민감도, 검역, DO, 살수여상, 비타민)" class="w-full pl-8 pr-8 py-2.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-xs font-medium text-slate-800 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-2xs">
+                    <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">🔍</span>
+                    <button id="btn-ph-note-clear" onclick="clearPhNoteSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-slate-400 hover:text-slate-600">✕</button>
+                </div>
+                <div id="ph-note-search-count" class="hidden text-[11px] font-bold text-emerald-600 dark:text-emerald-400 mt-1 px-1"></div>
+            </div>
+
+            <!-- 단원별 1초 바로가기 바 -->
+            <div id="ph-note-chapter-bar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-2 mb-3"></div>
+
+            <!-- 원문 노트 카드 리스트 -->
+            <div id="ph-note-content-list" class="space-y-4"></div>
+        </div>
     </div>
 
-    <!-- ==================== 모달 1: 환경설정 & API 키 관리 ==================== -->
+    <!-- ==================== 모달 1: 환경설정 및 D-Day / API 키 등록 ==================== -->
     <div id="modal-settings" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-4">
         <div class="bg-white dark:bg-slate-800 w-full max-w-md max-h-[90dvh] overflow-y-auto rounded-3xl p-6 shadow-2xl animate-slide-up space-y-4">
             <div class="flex items-center justify-between">
-                <h3 class="text-base font-extrabold text-slate-900 dark:text-white">⚙️ 맞춤 설정 & AI 키 관리</h3>
+                <h3 class="text-base font-extrabold text-slate-900 dark:text-white">⚙️ 학습 환경 및 응원 설정</h3>
                 <button onclick="closeModal('modal-settings')" class="p-1.5 text-slate-400">✕</button>
             </div>
 
-            <div class="space-y-3">
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">메인 응원 문구</label>
-                    <input id="set-greeting" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">보조 응원 배지 문구</label>
-                    <input id="set-sub-greeting" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">목표 시험일 (D-Day)</label>
-                    <input id="set-exam-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
-                </div>
-                <div>
-                    <div class="flex items-center justify-between mb-1">
-                        <label class="text-xs font-bold text-slate-500 dark:text-slate-400">Gemini AI 출제 API 키</label>
-                        <span id="api-key-status-badge" class="text-[11px] font-extrabold text-emerald-600">미등록</span>
-                    </div>
-                    <input id="set-api-key" type="password" placeholder="AIzaSy... 형태의 무료 API 키 입력" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
-                    <p class="text-[11px] text-slate-400 mt-1">※ 주소 뒤에 <code>?key=API키</code>를 붙여 접속하면 자동 등록됩니다.</p>
-                </div>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">시험 목표일 (D-Day)</label>
+                <input id="set-exam-date" type="date" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
             </div>
 
-            <button onclick="saveSettings()" class="w-full py-3.5 rounded-2xl bg-brand-600 text-white font-extrabold text-sm shadow-md active:scale-95 transition">
-                설정 저장하기
-            </button>
+            <div>
+                <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">상단 메인 응원 문구</label>
+                <input id="set-greeting" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+            </div>
 
-            <div class="pt-2 border-t border-slate-200/80 dark:border-slate-700 flex items-center justify-between">
-                <span class="text-xs text-slate-400">풀이 기록 및 오답노트 초기화</span>
-                <button id="btn-reset-confirm" onclick="handleResetClick()" class="px-3 py-1.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-300 text-xs font-bold">
+            <div>
+                <label class="block text-xs font-bold text-slate-500 dark:text-slate-400 mb-1">하단 가족 응원 배지</label>
+                <input id="set-sub-greeting" type="text" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs font-bold">
+            </div>
+
+            <div class="p-3.5 rounded-2xl bg-purple-50/80 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/50 space-y-2">
+                <div class="flex items-center justify-between">
+                    <label class="text-xs font-extrabold text-purple-900 dark:text-purple-200">✨ AI 실시간 출제 API 키</label>
+                    <span id="api-key-status-badge" class="text-[11px] font-extrabold text-rose-500">미등록</span>
+                </div>
+                <input id="set-api-key" type="password" placeholder="AIzaSy... 형태의 Gemini API 키 입력" class="w-full px-3 py-2 rounded-xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 text-xs">
+                <p class="text-[11px] text-purple-700/80 dark:text-purple-300/80 leading-relaxed">
+                    Google AI Studio 무료 키를 한 번만 등록하면 기기에 영구 저장되어 무한으로 새 문제를 출제할 수 있습니다.
+                </p>
+            </div>
+
+            <div class="flex gap-2.5 pt-1">
+                <button id="btn-reset-confirm" onclick="handleResetClick()" class="px-3.5 py-3 rounded-2xl bg-rose-50 dark:bg-rose-950/40 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800 text-xs font-bold">
                     기록 초기화
+                </button>
+                <button onclick="saveSettings()" class="flex-1 py-3 rounded-2xl bg-brand-600 text-white font-extrabold text-sm shadow-md">
+                    설정 저장하기
                 </button>
             </div>
         </div>
@@ -1833,16 +1907,676 @@
             }
         ];
 
+        // ==================== 2-B. 보건행정 최합노트 (1~62p 전 범위 원문 데이터) ====================
+        const HA_FULL_NOTE_SECTIONS = [
+            {
+                id: "ha_sec_01",
+                chapter: "1장. 보건행정의 이해",
+                pages: "1p ~ 3p",
+                title: "행정·거버넌스 · 행정과정(귤릭·페이욜) · 보건행정 범위와 이념",
+                blocks: [
+                    {
+                        heading: "1) 행정의 개념 및 거버넌스 (1p)",
+                        items: [
+                            "행정의 개념: 모든 단체활동에서 공동의 목적을 수행하기 위해 법적 테두리 내에서 상호 협동하는 집단의 합리적 활동 (보건행정=공행정 vs 병원행정=사행정)",
+                            "거버넌스(Governance): 공공문제 해결을 위해 정부 외 공사조직들의 연결 네트워크 및 이해당사자 참여를 강조하는 운영방식",
+                            "거버넌스 4속성: ① 공익지향 ② 참여자 간 네트워크 구축 및 관리 ③ 공공서비스 생산·공급의 정부 독점(X), 준정부기관·민간과 상호작용 ④ 행정이 경영보다 정치와 가깝다는 정치-행정일원론 반영",
+                            "우드로 윌슨: 미국 엽관주의 폐해 극복을 위해 펜들턴법 제정(정치행정이원론 주장), 행정을 관리기술로 파악"
+                        ]
+                    },
+                    {
+                        heading: "행정의 과정 & 계획·통제 기법 (1p)",
+                        table: {
+                            headers: ["학자/구분", "핵심 과정 및 내용"],
+                            rows: [
+                                ["페이욜(Fayol)", "기획(Planning) - 조직(Organizing) - 지휘(Directing) - 조정(Coordinating) - 통제(Controlling)"],
+                                ["귤릭(Gulick) POSDCoRB", "기획(P) - 조직(O) - 인사(S) - 지휘(D) - 조정(Co) - 보고(R) - 예산(B) [두문자: 기조인지조보예] ※통제(X)"],
+                                ["현대적 행정과정", "목표설정 - 정책결정 - 기획 - 조직화 - 동기부여·동작화 - 평가·통제 - 환류·시정조치 [몽정기조동평환]"],
+                                ["체제론적 접근", "투입(인력·시설·재정·기술·물자) → 전환과정(보건의료조직 활동·관리) → 산출(중간: 서비스 전달 / 최종: 건강증진) → 환류(통제·조정) / 환경"],
+                                ["계획·통제 기법", "• PPBS(계획예산제도): 계획과 예산을 하나로 결합, 자원 효율 배분·경제적 합리성 강조\n• 운영연구(OR): 2차 세계대전 군사작전 문제 해결 위해 고안, 체계·운영 조사연구\n• 체제분석(SA): 정책결정권자에게 사업 경비·가치에 대한 신뢰할 만한 정보 제공\n• PERT(작업망체계모형, 3가지 추정시간 사용) / CPM(주경로기법, 1가지 확정 완성시간 사용)"]
+                            ]
+                        }
+                    },
+                    {
+                        heading: "2) 보건행정의 범위 · 특성 · 기초기술 (2p)",
+                        table: {
+                            headers: ["구분", "핵심 내용"],
+                            rows: [
+                                ["개념 & 고려사항", "공중보건 원리를 적용해 국가·지자체가 주도하는 국민건강 활동 / 스밀리: 공적·사적기관이 사회복지를 위해 공중보건 원리·기법 응용 / 고려사항: 지역주민 건강증진 초점, 주민 욕구·수요 반영, 국가·지자체 주도"],
+                                ["WHO 보건행정 범위 (7)", "① 의료(의료서비스) ② 보건간호 ③ 보건관련 기록의 보존 ④ 보건교육 ⑤ 환경위생 ⑥ 감염병(전염병) 관리 ⑦ 모자보건 [기교환감모의간]"],
+                                ["에머슨(Emerson) 범위 (6)", "① 보건통계 ② 만성병 관리 ③ 보건검사실 운영 ④ 보건교육 ⑤ 환경위생 ⑥ 감염병 관리 ⑦ 모자보건 (※의료·보건간호 대신 보건통계·만성병·보건검사실)"],
+                                ["미국공중보건협회(APHA)", "보건자료 기록과 분석, 보건교육과 홍보, 감독과 통제, 직접적 환경서비스, 개인 보건서비스, 보건시설 운영, 사업과 자원 간 조정"],
+                                ["한론(Hanlon) 범위", "지역사회 기반 보건사업, 질병·불구·미숙아 사망 예방, 조직적 공공노력이 필요한 의학 분야, 보건의료 기록 수집·보존·분석·활용, 보건교육, 연구"],
+                                ["보건행정 4대 특성 (공봉조과)", "① 공공성과 사회성(건강권·전체 인구집단) ② 봉사성(경찰국가→복지국가 적극행정) ③ 조장성과 교육성(주민참여 여건 조장·교육적 수단 활용) ④ 과학성과 기술성(의학·면역학 기반)"],
+                                ["4대 기술적 접근법", "① 생태학적 기초(인구 크기·장래추계·성·연령·사회문화 특성) ② 역학적 기초(질병 양상, 숙주·병인·환경 상호관계) ③ 의학적 기초(자연과학적 규명, 예방의학적 입장) ④ 환경보건학적 기초(외적·환경요소 중심 연구)"]
+                            ]
+                        }
+                    },
+                    {
+                        heading: "보건행정의 이념(가치) · 양질의 보건의료 · 건강도시 (3p)",
+                        items: [
+                            "보건행정의 7대 이념(가치): ① 민주성과 참여성(정책 정당성 확보 기초, 사회적 능률) ② 형평성(같은 상황에 유사 수준 대우) ③ 능률성/효율성(투입 비용 대비 결과의 비, 측정 어려움) ④ 효과성(목표 달성 정도, 능률성보다 넓은 의미) ⑤ 접근성(형평성·효과성 제고 수단) ⑥ 대응성(국민 요구·환경변화에 적시성·융통성 대처) ⑦ 합리성(목적-수단, 원인-결과 정당한 근거) ※전문성(X), 수익성(X)",
+                            "마이어스(Myers) 양질의 보건의료 4요소: ① 접근용이성(개인적 접근성·포괄서비스·양적 적합성) ② 지속성/연속성(전인적 진료·지역의료기관 긴밀 연계) ③ 질적 적정성(전문적 자격·개인적 수용성·질적 적합성) ④ 효율성/경제적 합리성(평등한 재정·적절한 보상·효율적 관리)",
+                            "리와 존스(Lee & Jones): 의과학에 기초한 합리적 의료, 의사-환자 긴밀·지속적 관계, 사회복지 연계, 예방 강조, 서비스 통합·조정, 전인적 진료",
+                            "뷰오리(Vuori) 양질의 보건의료 4요소: 효과성, 적합성, 효율성, 과학적-기술적 질",
+                            "건강도시(Healthy City) 11가지 조건: 깨끗·안전한 물리적 환경, 지속가능한 생태계, 상호지원체계, 시민의 높은 통제·참여, 기본적 욕구 충족, 기회·자원 접근성, 다양·혁신적 도시경제, 역사·문화·생물학적 유산 연계, 공중보건·치료서비스 최적화, 높은 건강·낮은 질병 발생 등"
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "ha_sec_02",
+                chapter: "1장. 역사 · 건강모형 · 행태이론 · 조직이론 · HP2030",
+                pages: "4p ~ 10p",
+                title: "라론드 · 알마아타 · 건강증진회의 · 건강행태모형 · HP2030",
+                blocks: [
+                    {
+                        heading: "3) 보건행정의 역사: 라론드 보고서 & 알마아타 회의 (4p)",
+                        items: [
+                            "보건복지부 변천: 사회부(1948) → 보건부(1949) → 보건사회부(1955) → 보건복지부(1994) → 보건복지가족부(2008) → 보건복지부(2010)",
+                            "라론드 보고서(캐나다, 1974): 4가지 건강결정요인 = ① 생활습관(가장 중요) ② 환경 ③ 보건의료체계 ④ 생물학적 요인(인체생리) → 비의료적 요인 중요성 강조",
+                            "알마아타 회의(1978, 구소련): 슬로건 '2000년까지 모든 인류에게 건강을', 일차보건의료(PHC) 결의, 의료인과 대상자는 동반자 관계(파트너십)",
+                            "일차보건의료 4A 특성: ① 접근성(Accessibility) ② 수용가능성(Acceptability) ③ 주민참여(Availability/Participation - 가장 중요·핵심) ④ 지불부담능력(Affordability - 무료제공 X) + 포괄성·유용성·지속성·상호협력성·균등성",
+                            "일차보건의료 8대(+1) 필수내용: 만연한 보건문제 교육·예방·관리, 식량·영양증진, 안전한 식수·기본환경위생, 가족계획 포함 모자보건, 주요 감염병 예방접종, 풍토병 예방·관리, 흔한 질병·상해 적절 치료, 필수의약품 공급 (+정신보건증진·심신장애 의료)",
+                            "우리나라 일차보건의료 연혁: 1969 선교사 시블리 거제도 지역사회개발보건원 설립 → 한국보건개발연구원 설립(홍천·옥구·군위 시범사업) → 1979 공중보건의 최초 배치(근거: 농특법)"
+                        ]
+                    },
+                    {
+                        heading: "건강증진 국제회의 연대기 (1차 오타와 ~ 9차 상하이) (5p)",
+                        table: {
+                            headers: ["차수 / 개최지(연도)", "주제 및 핵심 내용"],
+                            rows: [
+                                ["1차 오타와 (캐나다, 1986)", "• 오타와 헌장 선포, 건강은 삶의 목적이 아닌 일상생활을 위한 자원(생활수단 개념)\n• 3대 접근원칙(전략): ① 옹호(Advocate) ② 가능화/역량강화(Enable) ③ 조정/중재/연합(Mediate)\n• 5대 활동요소: ① 건강한 공공정책 수립 ② 지지적 환경 조성 ③ 지역사회 활동 강화 ④ 개인 기술 개발 ⑤ 보건의료서비스 방향 재설정"],
+                                ["2차 애들레이드 (호주, 1988)", "주제: 건강한 공공정책의 수립 (4대 핵심분야: 여성건강 개선, 식품과 영양, 흡연과 음주, 지지적 환경 조성)"],
+                                ["3차 선즈볼 (스웨덴, 1991)", "주제: 지지적 환경의 조성"],
+                                ["4차 자카르타 (인도네시아, 1997)", "개도국 최초 개최, '건강증진은 가치 있는 투자', 21세기 5대 우선순위(사회적 책임 증진, 건강투자 확대, 동반자 관계, 지역사회·개인 역량 강화, 인프라 구축)"],
+                                ["5차 멕시코시티 (멕시코, 2000)", "주제: 계층 및 지역 간 건강불균형 해소방안 (자카르타 5대 순위 + ⑥ 보건의료체계·서비스 재정비 추가)"],
+                                ["6차 방콕 (태국, 2005)", "세계화 시대의 건강증진 (건강형평성 주창, 건강 투자, 역량 함양, 규제 및 법규 제정, 파트너십 연대 구축)"],
+                                ["7차 나이로비 (케냐, 2009)", "주제: 수행역량 격차 해소를 통한 건강증진과 개발 (5대 테마: 지역사회 역량강화, 건강지식·행동, 보건체계 강화, 파트너십, 역량강화)"],
+                                ["8차 헬싱키 (핀란드, 2013)", "주제: 모든 정책에서의 건강 (Health in All Policies, HiAP)"],
+                                ["9차 상하이 (중국, 2016)", "주제: 모든 사람에게 건강을, 모든 것은 건강을 위해 / 건강과 지속가능발전목표(SDGs) 연계 강조"]
+                            ]
+                        }
+                    },
+                    {
+                        heading: "4) 건강모형 & 질병모형 비교 (6p)",
+                        table: {
+                            headers: ["모형명", "핵심 개념 및 특징"],
+                            rows: [
+                                ["생의학적 모형", "데카르트 심신이원론, 기계론적 인간관, 건강=질병의 부재, 단일병인론, 예방보다 치료 중시, 만성퇴행성질환 설명 한계"],
+                                ["생태학적(역학적) 모형", "병인·숙주·환경의 상호작용(다요인설), 평형 유지 시 건강, 3요소 중 환경요인이 가장 중요, 복잡성의 한계"],
+                                ["사회생태학적 모형", "숙주요인(내적) + 외부환경요인(외적) + 개인행태요인 3요인, 사회학자·심리학자 입장 대변"],
+                                ["총체적(전인적·홀리스틱) 모형", "건강과 질병은 연속선상에 존재, 복합요인, 치료목적=질병제거+건강증진·자가관리, 4요소(환경·생활습관·인체생리·보건의료체계)"],
+                                ["웰니스 모형", "던(Dunn) 제시: 개인의 생활환경 내에서 각자의 가능한 잠재력을 극대화하는 통합된 기능"],
+                                ["역학적 삼각형 / 수레바퀴 / 거미줄", "• 역학적 삼각형: 숙주-병인-환경 균형, 환경이 지렛대 역할(고든의 지렛대 이론), 감염병에 적합\n• 수레바퀴 모형: 인간 숙주 중심(핵심=유전적 소인) + 둘러싼 3대 환경(생물·물리화학·사회), 만성질환 적합\n• 거미줄(원인망) 모형: 맥마흔 제창, 병인·숙주·환경 구분 없이 복합 원인이 거미줄처럼 얽혀 발병"]
+                            ]
+                        }
+                    },
+                    {
+                        heading: "건강행태이론 총정리 (7p ~ 8p)",
+                        items: [
+                            "인지조화론: 지식·태도·행동이 일관된 상태를 선호하며 머리로 안다고 다 행동하지 않음 (동기부여 상담에 적용)",
+                            "KAP 모형(지식→태도→실천) / KABP 모형(지식→태도→믿음→실천)",
+                            "건강신념모형(건강믿음모형, 베커·로젠스탁): ① 지각된 민감성(걸릴 위험 인지) ② 지각된 심각성 ③ 지각된 유익성 ④ 지각된 장애 ⑤ 행위의 계기(자극·중재) ⑥ 지각된 위협감 ⑦ 유익과 장애의 차이 ⑧ 자기효능감",
+                            "합리적 행위이론(피시바인·아젠): 행동의 가장 직접적 결정요인은 '의도'이며, 의도는 '행위에 대한 태도'와 '주관적 규범'에 의해 결정",
+                            "계획적 행위이론(아젠): 합리적 행위이론(태도 + 주관적 규범)에 '지각된 행위통제' 개념 추가",
+                            "범이론적 모형(변화단계이론): ① 계획 전 단계(6개월 이내 행동 의도 X) → ② 계획 단계(6개월 이내 의도 O, 갈등) → ③ 준비 단계(1개월 이내 의도 O, 구체적 계획 수립, 최근 1년 내 시도 경험) → ④ 행동/실천 단계(최근 6개월 이내 명백한 행동 변화) → ⑤ 유지 단계(6개월 이상~5년 유지) → ⑥ 종결 단계",
+                            "예방채택과정모형(웨인스타인): 비인식 → 무관심 → 고려 → 비실천결정/실천결정 → 실천 → 유지",
+                            "사회인지이론(반두라): 개인 간 수준 이론, 상호결정론(환경-사람-행동 역동적 상호작용) + 자기효능이론",
+                            "PRECEDE-PROCEED 모형(그린): 1단계 사회적 사정(삶의 질) → 2단계 역학·행위·환경적 사정 → 3단계 교육 및 생태학적 사정[① 성향/소인요인(지식·태도·신념·가치·자기효능) ② 촉진/가능요인(자원이용가능성·접근성·시간) ③ 강화요인(보상·벌·칭찬·사회적 지지·친구 영향)] → 4단계 행정 및 정책적 사정 → 5단계 수행 → 6~8단계 평가(과정·영향·결과)"
+                        ]
+                    },
+                    {
+                        heading: "행정이론(조직이론) & 제5차 국민건강증진종합계획(HP 2030) (9p ~ 10p)",
+                        items: [
+                            "고전적 조직이론(폐쇄-합리적, 스코트 1상한): 타일러 과학적 관리론(시간동작연구·기계적 인간관), 귤릭 행정관리론, 베버 관료제론",
+                            "신고전 조직이론(폐쇄-자연적, 스코트 2상한): 메이요 호손실험과 인간관계론(비경제적 보상·비공식집단 사기 중시, 단 인간을 조직목표 달성의 수단으로 간주)",
+                            "현대 조직이론(개방적): 스코트 3상한(개방-합리적: 체계이론-목표지향성·환경적응성·분화와 통합성·투입-전환-산출 4속성, 상황이론) / 스코트 4상한(개방-자연적: 팀제·네트워크·프로세스 조직이론)",
+                            "HP 2030 (제5차 국민건강증진종합계획, 보복장 5년마다 수립): 비전 '모든 사람이 평생 건강을 누리는 사회' / 목표: 건강수명 연장(73.3세 달성) + 건강형평성 제고",
+                            "HP 2030 6대 분과 및 28개 중점과제: ① 건강생활실천(금연·절주·영양·신체활동·구강건강) ② 정신건강관리(자살예방·치매·중독·지역사회정신건강) ③ 비감염성질환 예방관리(암·심뇌혈관질환·비만·손상) ④ 감염 및 기후변화성 질환 예방관리(감염병 예방관리·감염병 위기대비대응·기후변화성 질환) ⑤ 인구집단별 건강관리(영유아·아동청소년·여성·노인·장애인·근로자·군인) ⑥ 건강친화적 환경 구축(법제도개선·건강정보이해력 제고·혁신적 정보기술 적용·재원마련·지역사회자원 확충 및 거버넌스)"
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "ha_sec_03",
+                chapter: "2장. 보건의료의 이해",
+                pages: "11p ~ 18p",
+                title: "보건의료체계 · 로머/프라이 분류 · 조직 · 의료의 질 · 진료비 지불제도",
+                blocks: [
+                    {
+                        heading: "1) 보건의료체계 구성요소 및 국가별 유형 비교 (11p ~ 12p)",
+                        items: [
+                            "보건의료체계 5원칙: ① 적절성 ② 접근성 ③ 책임성 ④ 전문성 ⑤ 통합성",
+                            "클레츠코프스키 5가지 하위 구성요소: ① 보건의료자원의 개발(인력·시설·장비 및 물자·지식 및 기술) ② 자원의 조직적 배치/보건의료조직(국가보건당국·건강보험조직·비정부기구) ③ 보건의료서비스의 제공 ④ 경제적 지원(공적재원·민간자원·기부·외국원조·고용주부담) ⑤ 보건의료관리/정책 및 관리(리더십·의사결정·규제)",
+                            "우리나라 보건의료체계 특징: 이원적 보건행정체계(행안부+보복부), 공공부문 취약·연계 단절적, 대도시 의료기관 집중, 예방보다 치료 치중, 일반의보다 전문의가 많음, GDP 대비 경상의료비 OECD 평균보다 낮음"
+                        ],
+                        table: {
+                            headers: ["분류 학자", "유형 및 해당 국가"],
+                            rows: [
+                                ["프라이(Fry) 유형", "• 자유방임형: 한국, 미국, 일본, 독일, 프랑스 (자유선택권 보장·의학발달 / 자원낭비·의료비 가중)\n• 사회보장형(NHS): 영국, 호주, 뉴질랜드 (조세 재원·균등 이용·예방 중시 / 관료주의·의료수준 저하·대기시간)\n• 사회주의형: 북한, 중국, 구소련 (자유선택권 박탈·국유화·관리통제 용이)"],
+                                ["로머(Roemer) 매트릭스 (16유형)", "• 자유기업형: 미국(선진), 태국·필리핀(개도국), 방글라데시(빈국)\n• 복지지향형: 한국·일본·독일·캐나다(선진), 브라질·이집트(개도국), 인도(빈국), 리비아(자원부국)\n• 보편적 포괄주의형: 영국·뉴질랜드·노르웨이(선진), 이스라엘(개도국), 쿠웨이트·사우디(자원부국)\n• 사회주의 중앙계획형: 구소련(선진), 북한·쿠바(개도국), 중국 개방이전(빈국)"],
+                                ["테리스(Terris) 유형", "• 공적부조형(조세·1차보건 중심) • 의료보험형(전국민: 독일·프랑스·한국 / 민간+메디케어·메디케이드: 미국) • 국민건강서비스형(영국·쿠바)"],
+                                ["OECD 유형", "• 사회보험형(비스마르크형: 한국·독일·일본) • 국민보건서비스형(베버리지형: 영국) • 소비자주권형(민간의료보험: 미국)"]
+                            ]
+                        }
+                    },
+                    {
+                        heading: "2) 보건의료자원 & 보건의료조직 (13p ~ 15p)",
+                        items: [
+                            "보건의료자원의 구성원리 7가지: ① 양적 공급의 충분성 ② 질적 수준의 적절성 ③ 분포의 형평성 ④ 효율성 ⑤ 적합성 ⑥ 기획성(계획성) ⑦ 통합성",
+                            "보건의료인력 구분: 의료인(의사·치과의사·한의사·조산사·간호사 '의치한조간') / 의료기사(임상병리사·방사선사·물리치료사·작업치료사·치과기공사·치과위생사 6종 면허) / 의료기사 '등'에 포함되나 의료기사 아닌 직종(보건의료정보관리사·안경사)",
+                            "보건복지부 소속기관: 국립정신건강센터 및 국립정신병원, 국립소록도병원, 오송생명과학단지지원센터, 국립장기조직혈액관리원, 국립망향의동산관리원, 건강보험분쟁조정위원회 사무국, 첨단재생의료 및 첨단바이오의약품 심의위원회 사무국, 국립재활원 (※국립중앙의료원·국립암센터·건보공단·심평원은 보복부 '산하기관')",
+                            "질병관리청 소속기관: 국립보건연구원 및 질병대응센터, 국립결핵병원(국립마산병원·국립목포병원), 국립감염병연구소",
+                            "지방보건행정조직: 시군구(보건소) / 읍면(보건지소-읍면마다 1개씩 설치 / 건강생활지원센터-만성질환 예방·건강생활습관 지원, 보건소 미설치 읍·면·동에 설치 가능) / 도서벽지(보건진료소-농특법 근거, 인구 500~5,000명 미만 리·동) ※지역보건법상 지역보건의료기관 4종 = 보건소·보건의료원·보건지소·건강생활지원센터",
+                            "국제보건조직: UNFPA(유엔인구기금-인구·가족계획), UNDP(유엔개발계획-개도국 경제사회 지원), UNICEF(유엔아동기금-아동보건복지), UNITAID(국제의약품구매기구-에이즈·결핵·말라리아 3대 질병 지원), UNODC(유엔마약범죄사무소)",
+                            "보건소장 임용: 의사 면허 소지자 원칙, 임용 곤란 시 보건·식품위생·의료기술·의무·약무·간호·보건진료 직렬 공무원(5년 이상 관련 업무 경력) 임용 가능 / 효시: 영국 라스본 방문간호사업, 도슨보고서(1920)",
+                            "WHO(1948.4.7 출범): 본부(스위스 제네바), 6개 지역사무소[서태평양-필리핀 마닐라(한국 소속), 동남아시아-인도 뉴델리(북한 소속), 유럽-덴마크 코펜하겐, 범미주-미국 워싱턴, 동지중해-이집트 카이로, 아프리카-콩고 브라자빌] / 회비 2년 이상 미납 시 투표권 박탈, 예산단위 2년"
+                        ]
+                    },
+                    {
+                        heading: "3) 의료의 질 평가 & 의료기관인증제도 (16p)",
+                        table: {
+                            headers: ["평가 접근법 (도나베디안)", "주요 내용 및 지표"],
+                            rows: [
+                                ["구조평가", "투입 자원(인력·시설·장비)의 적절성 평가 / 면허증·자격증 발급 실태, 의료기관 인증제도, 신임제도 / 장점: 신속·경제적·객관적·관찰 용이"],
+                                ["과정평가", "실제 환자 진료 과정과 행위의 적절성 평가 / 의료이용도 조사, 내·외부평가, 동료평가, 의료감사, 진료비 청구심사, 임상진료지침 개발·보급, 보수교육"],
+                                ["결과평가", "환자 건강상태 변화에 초점 / 만족도 조사, 회복률 평가, 사망률·합병증 치료, 진료결과평가, 비용편익분석"]
+                            ]
+                        },
+                        items: [
+                            "의료의 질 구성요소: 미국의학한림원(IOM 6요소: 효과성·안전성·환자중심성·적시성·효율성·형평성) / OECD(3요소: 효과성·안전성·환자중심성) / 보건의료 철의 삼각(접근성 제고·질 향상·비용절감)",
+                            "의료기관인증제도: 자율신청 원칙(단, 요양병원은 의무인증), 인증 유효기간 4년(조건부인증 1년), 이의신청 통보받은 날부터 30일 이내 / 인증위원회: 위원장 1명(보건복지부차관) 포함 15인 이내 위원(보복장 임명·위촉, 임기 2년) / 인증기준 5가지: 환자의 권리와 안전, 질 향상 활동, 의료서비스 제공과정 및 성과, 조직·인력관리 및 운영, 환자만족도 (※재무관리 적정성 X)"
+                        ]
+                    },
+                    {
+                        heading: "4) 진료비 지불제도 · 국민의료비 · 지역보건의료계획 (17p ~ 18p)",
+                        items: [
+                            "행위별수가제(한국·미국·일본): 제공된 서비스 단위당 가격 × 서비스 양(사후보상) / 자원기준 상대가치수가제 3대 구성요소 = 업무량 + 진료비용(인력·장비·치료재료) + 위험도(의료분쟁해결비용)",
+                            "포괄수가제(DRG): 질병군별 미리 정해진 단가 보상(사전보상), 경제적 진료 유도·진료 표준화·산정 간소화 / 우리나라 4개 진료과 7개 질병군(백내장 수정체 수술, 편도 및 아데노이드 수술, 치질 항문수술, 서혜 및 대퇴부 탈장수술, 충수절제술, 자궁 및 자궁부속기 수술, 제왕절개분만) / 신포괄수가제 시범사업(567개 질병군 혼합모형)",
+                            "일당정액수가제(요양병원·의료급여 정신질환 입원), 인두제(영국·덴마크-등록환자 수 기준 보상), 봉급제, 총액계약제(독일-보험자·공급자 사전 총액계약)",
+                            "진료비 지불단위 크기 & 위험부담 비교: 지불단위 크기 = 행위별수가제 < 포괄수가제 < 인두제 < 총액계약제 (지불단위가 커질수록 보험자 재정위험 감소·공급자 위험부담 증가: 행위별=보험자·소비자 전담 ↔ 총액계약제=공급자 전담)",
+                            "국민의료비 = 경상의료비(개인의료비 + 집합보건의료비) + 고정자본형성 / 관리방안: 단기적(본인부담금 인상·수가통제·고가의료장비 억제) vs 장기적(사전보상방식 지불제도 개편·공공의료 확대·건강증진·예방수가 도입)",
+                            "지역보건의료계획: 시·도지사 및 시장·군수·구청장이 4년마다 수립(중기계획) / 제출기한: 시군구청장(1월 31일까지 시도지사 제출) → 시도지사(2월 말까지 보복장 제출) / 시행결과 평가 4항목: 내용의 충실성, 결과의 목표달성도, 자원의 협력 정도, 참여도와 만족도"
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "ha_sec_04",
+                chapter: "3장. 보건경제론",
+                pages: "19p ~ 23p",
+                title: "의료서비스 특성 · 국가개입 · 의료이용 모형 · 탄력성 · 경제성 평가",
+                blocks: [
+                    {
+                        heading: "보건의료서비스의 사회경제적 특성 & 국가개입 (19p ~ 20p)",
+                        items: [
+                            "핵심 사회경제적 특성: ① 제4의 생활필수품 ② 비영리성 ③ 소비자 무지(정보의 비대칭성 → 전문가 지배·의사유인수요 / 세이의 법칙: 공급이 수요 창출 / 로머의 법칙: 병원은 세워지기만 하면 이용됨 / 펠트스타인: 설립된 병상은 채워진 병상) ④ 역선택(사전적 기회주의: 고위험자가 숨기고 보험 가입) vs 도덕적 해이(사후적 기회주의: 보험 가입 후 과잉이용 → 본인부담금의 이론적 근거) ⑤ 질병·치료의 불확실성(수술 전 동의서) ⑥ 수요·공급의 시간적 불일치 ⑦ 공급의 독점성(면허제도) ⑧ 외부효과(긍정적: 예방접종 / 부정적: 간접흡연·공해) ⑨ 공공재적 성격(비배제성·비경합성·무임승차) ⑩ 가치재 ⑪ 소비적·투자적 요소 혼재 ⑫ 노동집약적(저장 불가) ⑬ 공동생산물(진료+교육·연구)",
+                            "정부의 6대 역할: ① 공급자 규제자·통제자(인증제·수가통제·고가장비 통제) ② 정보제공자(인증결과 공개) ③ 서비스 제공자(보건소·국공립병원) ④ 재정지원자(조세) ⑤ 보건의료자원 제공자 ⑥ 보험자(전국민 건강보험)",
+                            "보편주의(사회보험-전 국민 대상·인간존엄성) vs 선별주의(공공부조-자산조사·비용효과성·사회적 낙인감 문제)",
+                            "카슬과 콥(Kasl & Cobb)의 건강관련 행태: ① 건강행태(무증상 상태 예방행동: 정기검진·예방접종) ② 질병행태(건강 불확실·징후 느껴 원인 찾기 위해 병원 방문) ③ 환자역할행태(질병 진단 후 치료·약 복용)",
+                            "소득재분배 유형: 수직적 재분배(부자→빈민, 공공부조) vs 수평적 재분배(건강보험·고용·산재·아동수당) / 세대내 재분배(젊을 때 적립→노년기 수령) vs 세대간 재분배(청년세대→노인세대 이전, 공적연금)"
+                        ]
+                    },
+                    {
+                        heading: "의료이용 개념(8칸 매트릭스) & 앤더슨 모형 (21p)",
+                        items: [
+                            "의료이용 4대 개념: ① 필요(Need: 전문가가 판단한 생물학적·의학적·규범적 필요, 형평성 판단기준) ② 욕구(Want: 일반인이 주관적으로 느낀 인지된 필요) ③ 수요(Demand: 특정 가격에서 구매 의향이 있는 표출된 필요) ④ 이용(Utilization: 실제 구매)",
+                            "정책 목표: 적절한 의료이용(필요X·욕구X·이용X = 건강한 상태 A / 필요O·욕구O·이용O = 치료받음 h)은 증가시키고, 미충족 의료(무증상 초기 미이용 c, 경제적 사정으로 미이용 d)는 감소시키는 것",
+                            "앤더슨(Andersen) 의료이용모형 3요인: ① 소인성 요인(이미 결정된 요인: 성·연령·결혼·직업·교육·인종·건강에 대한 믿음/태도/지식) ② 가능성 요인(변경 가능한 수단: 가구소득·의료보장형태·지역사회 의료자원·거리) ③ 필요 요인(가장 직접적이고 중요한 원인: 주관적·의학적 필요)"
+                        ]
+                    },
+                    {
+                        heading: "가격탄력성 · 병원행태모형 · 경제성 평가 5종 (22p ~ 23p)",
+                        items: [
+                            "수요의 가격탄력성 |E| = |수요량 변화율 / 가격 변화율|: 필수재 성격으로 비탄력적(|E| < 1: 응급의료·분만·급성맹장수술·중증입원·본인부담률 낮을 때) vs 탄력적(|E| > 1: 성형수술·치과보철·예방적 의료·대체재 많을 때·저소득층)",
+                            "보완재와 대체재(교차탄력성): 함께 소비되는 보완재(페니실린-주사기)는 교차탄력성 음(-) / 서로 대신할 수 있는 대체재(입원-외래, 간호사-간호조무사)는 교차탄력성 양(+) [예: 입원진료비 10% 상승 시 외래수요 5% 증가 → 교차탄력성 = +0.5]",
+                            "병원행태모형 4가지: ① 이윤극대화모형(영리병원, 한계수입=한계비용) ② 뉴하우스 비영리모형(양-질 균형모형) ③ 수입극대화모형(매출 극대화·시장점유율 확대) ④ 격차극소화모형(Lee: 병원의 명성·고급기술 자부심 추구)"
+                        ],
+                        table: {
+                            headers: ["경제성 평가 방법", "투입 / 산출 단위 및 핵심 평가기준"],
+                            rows: [
+                                ["비용최소화 분석 (CMA)", "대안들의 결과(편익)가 완전히 동일한 경우, 비용이 가장 적게 드는 대안 선택 (가장 단순)"],
+                                ["비용-편익 분석 (CBA)", "• 비용과 편익을 모두 '화폐가치'로 환산 → 산출물이 다른 사업 간 비교 및 단일사업 타당성 평가 가능\n• 평가기준: ① 순현재가치(NPV = 편익PV - 비용PV > 0, 일차적 기준) ② 비용편익비(B/C ratio > 1, 이차적 기준) ③ 내부수익률(IRR: NPV=0 또는 B/C=1이 되게 하는 할인율, 높을수록 유리) ※할인율 상승 시 현재가치 하락"],
+                                ["비용-효과 분석 (CEA)", "• 비용은 화폐단위, 산출은 비화폐적 자연단위(혈압 감소치, 사망자 감소 수 등)\n• 단일목적 여러 대안 비교(단일사업 시행 여부는 결정 불가), 비용효과비가 가장 작은 것 선택"],
+                                ["비용-효용 분석 (CUA)", "• 삶의 양(수명)과 삶의 질(효용가중치)을 결합한 질보정생존연수(QALY = 수명 × 효용가중치) 측정\n• 단위 QALY당 비용이 최소인 대안 선택 (예: 관절염 3년 × 효용 0.8 = 2.4 QALYs)"],
+                                ["비용-효율 분석", "투입 자원량과 산출의 효율성을 비교하는 단기적 성과 평가 기법"]
+                            ]
+                        }
+                    }
+                ]
+            },
+            {
+                id: "ha_sec_05",
+                chapter: "4장. 사회보장과 의료보장",
+                pages: "24p ~ 33p",
+                title: "베버리지 원칙 · 사회보험 vs 공공부조 · 의료급여 · 산재 · 국민건강보험",
+                blocks: [
+                    {
+                        heading: "사회보장 발전사 & 베버리지 보고서 6대 원칙 (24p ~ 25p)",
+                        items: [
+                            "우리나라 사회보험 도입순서: 산재보험(1964) → 의료보험(1977) → 국민연금(1988) → 고용보험(1995) → 노인장기요양보험(2008)",
+                            "영국 구빈법 변천: ① 엘리자베스 구빈법(1601, 국가책임 최초 명시, 노동능력 유무 구분) → ② 신구빈법/개정구빈법(1834: 전국균일처우의 원칙·작업장 수용의 원칙·열등처우의 원칙) → ③ 국가부조법",
+                            "베버리지 보고서(1942): 5대 해악(빈곤·질병·무지·불결·나태) / 3대 전제조건(15세 미만 아동수당, 포괄적 보건·재활서비스, 완전고용) / 6대 원칙: ① 정액급여의 원칙 ② 정액기여의 원칙 ③ 행정책임 통합의 원칙 ④ 급여 적절성의 원칙 ⑤ 포괄성의 원칙 ⑥ 피보험자 분류의 원칙",
+                            "국제노동기구(ILO) 사회보장 3원칙: ① 대상의 보편주의 원칙 ② 비용부담의 공평성 원칙(피고용자 부담한계는 전체 재원의 50% 초과 금지) ③ 급여수준의 적절성 원칙(현금·정기급여 권장)",
+                            "사회보장 3대 형태: ① 사회보험(강제성·공동부담·법적수급권·소득보장=연금·고용·산재 / 의료보장=건강·산재·노인장기요양) ② 공공부조(조세 재원·선별주의·자산조사·소득재분배 효과 큼: 기초생활보장·의료급여) ③ 사회서비스(현물·돌봄·상담: 4대 바우처 = 노인돌봄·장애인활동지원·산모신생아 건강관리·지역사회서비스투자사업)"
+                        ]
+                    },
+                    {
+                        heading: "기초생활보장 & 의료급여제도 · 의료보장 유형 (26p ~ 27p)",
+                        items: [
+                            "기초생활보장 7대 급여: 생계·주거·의료·교육·해산·장제·자활급여 (차상위계층: 기준 중위소득 50% 이하) / 기초연금: 만 65세 이상 소득 하위 70%",
+                            "의료급여 수급권자 구분: ① 1종 수급권자(근로능력 없는 세대: 18세 미만·65세 이상·중증장애인·임신중/분만후 6개월 미만·병역의무자·보장시설 수급자·결핵/희귀난치성/중증질환자 + 이재민·의사상자·국가유공자·북한이탈주민·518관련자·노숙인 등) ② 2종 수급권자(1종 외 근로능력 있는 수급자)",
+                            "의료급여 본인부담 & 보상제: 식대는 1·2종 모두 20% / 1종(입원 무료, 외래 소액정액제) / 2종(입원 10%, 외래 정액·정률제) / 본인부담보상제: 일정액(1종 2만 원, 2종 20만 원) 초과 시 초과액의 50% 환급 / 의료급여기금 국고보조율: 서울 50%, 기타 80%",
+                            "의료급여 진료절차: 1차(의원·보건소·보건지소) → 2차(병원·종합병원) → 3차(상급종합병원) ※응급·분만·결핵/희귀중증·당해병원 근무자·등록장애인 보장구/구강센터 등은 2·3차 바로 신청 가능",
+                            "미국 공적의료보장: 메디케어(65세 이상 노인·장애인, 연방정부 주체, 세금납부실적 필요, 보충보험 메디갭) vs 메디케이드(저소득층, 주정부 주체, 공공부조) / HMO(건강유지기구: 인두제에 의한 정액선불제)"
+                        ]
+                    },
+                    {
+                        heading: "산재보험 & 국민건강보험제도 핵심 정리 (28p ~ 33p)",
+                        items: [
+                            "산재보험(1964 최초): 상시근로자 1명 이상 사업장 당연적용, 사업주 전액 부담, 무과실책임주의, 건보공단 징수 / 휴업급여: 3일 이내 미지급(4일째부터 평균임금 70%) / 장해급여: 1~3급 연금, 4~7급 선택, 8~14급 일시금 / 상병보상연금: 요양 2년 경과 후 중증요양상태 시 휴업급여 대신 지급 / 장례비: 평균임금 120일분",
+                            "국민건강보험 재정 & 관련기관: 국고지원(해당연도 보험료 예상수입액의 20% = 정부일반회계 14% + 국민건강증진기금 6%) / 건보공단(자격관리·보험료 부과징수·보험급여 지급·건강검진·일산병원 운영) vs 심평원(요양급여비용 심사·요양급여 적정성 평가) / 건강보험정책심의위원회: 위원장 1명(보복부차관) 포함 25명",
+                            "건강보험 적용·자격·급여정지: 사업장·자격변동 14일 이내 신고 / 급여 정지·면제: 국외 체류 1개월 이상 정지(3개월 이상 면제), 현역병·교도소 수용 시 면제(직업군인은 적용)",
+                            "상급종합병원(2단계) 의뢰서 없이 1단계 이용 가능 예외: 응급환자, 분만, 치과진료, 등록장애인 재활치료, 가정의학과 진료, 당해병원 근무자 본인(직계존비속 X), 혈우병 환자",
+                            "직장가입자 보험료 부담비율: 근로자 50% + 기업주 50% / 공무원 50% + 국가·지자체 50% / 사립학교 교원: 본인 50% + 학교법인 30% + 국가 20% (사립학교 직원은 본인 50% + 사용자 50%)",
+                            "보험급여 구분: 현물급여(요양급여·건강검진·암검진 6종: 위암 40세↑ 2년, 유방암 40세↑ 여성 2년, 자궁경부암 20세↑ 여성 2년, 폐암 54~74세 고위험군 2년, 대장암 50세↑ 1년, 간암 40세↑ 고위험군 6개월) / 현금급여(요양비·임신출산진료비 단태아 100만원·다태아 140만원·장애인보조기기 90%·본인부담상한제 소득 7단계)",
+                            "본인일부부담제 8종: 정률제(비율 부담), 정액제(65세 이상 의원급 15,000원 이하 시 1,500원), 정액수혜제(보험자가 건당 일정액만 부담), 일정액공제제(연간 일정한도까지 본인부담 후 초과분 급여), 급여상한제(보험급여 최고액 설정 후 초과분 환자부담), 급여제한제, 본인부담상한제(건보법), 본인부담보상제(의료급여법)"
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "ha_sec_06",
+                chapter: "5장. 보건행정조직론",
+                pages: "34p ~ 42p",
+                title: "조직의 원리 · 학자별 조직분류 · 매트릭스 · 동기부여 · 리더십 · 갈등·병원통계",
+                blocks: [
+                    {
+                        heading: "조직화의 원리 & 조직구조 환경 (34p)",
+                        items: [
+                            "계층제의 원리: 상하 계층 설정으로 권한·책임 명확화 / 단점: 경직성, 의사소통 왜곡, 창의력 저하",
+                            "통솔범위의 원리: 관리자 1인이 효과적으로 감독할 수 있는 부하 수 (통솔범위와 계층 수는 반비례) / 직무가 단순·관례적·유능한 부하·정보전달 양호할수록 통솔범위 넓어짐",
+                            "조정의 원리(목표통일의 원리): 무니(Mooney)의 제1원리, 할거주의 해소를 위해 수평적(위원회·프로젝트·매트릭스)·수직적 조정 수행",
+                            "명령통일의 원리(1인 직속상관 지시·보고) / 예외의 원리(관례적 결정은 부하 위임, 관리자는 예외적 중요사항 집중)",
+                            "조직구조 환경 3요소: 복잡성(수평적·수직적·지역적 분화), 공식화(직무 표준화 정도), 집권화 vs 분권화(권한 위임 시에도 최종 책임까지 위임되는 것은 아님)"
+                        ]
+                    },
+                    {
+                        heading: "학자별 조직 분류 & 전통·현대 조직구조 (35p ~ 36p)",
+                        table: {
+                            headers: ["분류 학자", "유형 및 대표 사례"],
+                            rows: [
+                                ["블라우 & 스코트 (수혜자 기준)", "① 호혜적(결사)조직: 노조·정당·종교단체 ② 기업조직(소유주): 민간기업·은행 ③ 봉사(서비스)조직(고객): 병원·학교·사회사업기관 ④ 공익(대중복리)조직(일반국민): 행정기관·군대·경찰"],
+                                ["에치오니 (복종·권위 기준)", "① 강제적 조직: 교도소·군대·경찰 ② 공리적(이해타산) 조직: 민간기업 ③ 규범적 조직: 병원·학교·종교·자선단체"],
+                                ["파슨스 (AGIL 기능)", "① 적응(A-경제조직): 기업 ② 목표달성(G-정치조직): 정부·정당 ③ 통합(I-통합조직): 경찰·법원·사회복지조직 ④ 형상유지(L): 학교·종교·연구소"],
+                                ["민츠버그 (5유형)", "① 단순구조(신생·소규모) ② 기계적 관료제(철강·항공사·은행) ③ 전문적 관료제(상급종합병원·대학) ④ 대형지부조직(대기업) ⑤ 임시특별조직(애드호크라시: 광고회사·첨단연구소)"],
+                                ["전통적 조직구조", "• 계선(라인)조직: 직접 명령권·책임, 수직적 계층\n• 막료(스태프)조직: 자문·조언·지원, 직접 명령권(X) ※직능적 권한 부여 시 직접 명령 가능\n• 라인-스태프 조직: 계선과 막료 결합 (소규모→중규모 적합)"],
+                                ["현대적 조직구조", "• 프로젝트 조직(TF팀): 특정 목적 위해 임시 편성 후 임무 완수 시 해산, 기동성·탄력성 우수\n• 매트릭스(행렬·그리드) 조직: 기능조직(수직) + 프로젝트조직(수평) 결합, 대규모 병원 적합, 1인 부하·2인 상사 구조로 명령통일 위배 및 갈등·책임혼란 우려"]
+                            ]
+                        }
+                    },
+                    {
+                        heading: "동기부여이론 (내용이론 & 과정이론) (37p ~ 38p)",
+                        items: [
+                            "매슬로우(Maslow) 욕구단계: ① 생리적 → ② 안전 → ③ 사회적(소속·애정) → ④ 존경 → ⑤ 자아실현 욕구 (만족-진행법, 하위욕구 충족 시 소멸)",
+                            "앨더퍼(Alderfer) ERG 이론: 존재(E)·관계(R)·성장(G) 욕구, 두 가지 이상 동시 작용 가능, 상위욕구 좌절 시 하위욕구 증가(좌절-퇴행 요소)",
+                            "허즈버그(Herzberg) 2요인 이론: 위생요인(불만요인: 임금·정책·안전·작업조건·지위 → 불만 예방·필요조건) vs 동기요인(만족요인: 성취감·도전감·책임감·인정감 → 직무충실화로 만족 유발)",
+                            "맥클리랜드 성취동기이론(성취·권력·친교욕구) / 맥그리거 X-Y이론(X=통제·경제적 보상 vs Y=자율·위임) / 아지리스 성숙-미성숙이론(관료제는 성숙 저해) / 오우치 Z이론(일본식 집단의식)",
+                            "브룸(Vroom) 기대이론: 동기부여(M) = 기대감(E: 0~1, 노력→1차 성과 확률) × 수단성(I: -1~1, 1차 성과→2차 보상 연결 확률) × 유인가(V: 보상에 대한 매력·선호도) ※셋 중 하나라도 0이면 동기 0",
+                            "아담스 공정성 이론(타인과 투입 대비 성과 비교) / 로크 목표설정이론(구체적·도전적 목표) / 강화이론(긍정적 강화·부정적 강화·소거·처벌)"
+                        ]
+                    },
+                    {
+                        heading: "리더십이론 · 갈등관리 · 조직변화 · 병원통계 (39p ~ 42p)",
+                        items: [
+                            "리더십 행동이론: 아이오와 대학(전제형·민주형·자유방임형) / 오하이오 주립대학(배려 + 구조주도 리더십이 최선) / 미시간 대학(업무중심 vs 종업원중심) / 블레이크-머튼 관리격자이론(9,9 팀형/단합형이 최선)",
+                            "리더십 상황이론: ① 피들러 상황적합성 이론(LPC 척도: 상황 호의성이 매우 높거나 매우 낮을 때는 과업지향적 리더 유리, 중간일 때는 관계지향적 리더 유리) ② 허시-블랜차드 상황대응 리더십(부하 성숙도 낮음→S1 지시적 → S2 설득적 → S3 참여적 → 성숙도 높음 S4 위임적) ③ 하우스-미첼 경로목표이론(지시적·지원적·참여적·성취지향적)",
+                            "현대 리더십: 거래적 리더십(보상 교환·예외적 관리) vs 변혁적 리더십(비전·카리스마·영감적 동기부여·지적 자극·개별적 고려) / 슈퍼 리더십(셀프리더십 육성) / 서번트 리더십(섬김) / 임파워먼트(실무자 권한 이양)",
+                            "갈등관리 5유형(토마스): 협력형(Win-Win, 통합적 대안), 수용형(Lose-Win, 양보), 강압형(Win-Lose, 신속 결단·인기없는 조치), 회피형(사소한 문제·냉각 필요), 타협형(상호양보·시간 촉박)",
+                            "레빈 조직변화 3단계: 해빙(Unfreezing) → 변화(Changing) → 재결빙(Refreezing) / 혁신기법: TQM(총체적 품질관리), 벤치마킹(우수사례 표적 도입), 리엔지니어링(업무프로세스 근본적 재설계), 리스트럭처링(사업구조 점진적 개편)",
+                            "병원통계 & 진료권 지표: 병상이용률 = (연재원일수 / 연가동병상수) × 100 / 병상회전율 = 총 퇴원환자 수 / 평균 가동병상수 (평균재원일수가 길수록 병상회전율 낮음) / 지역구성도(병원 중심: 병원 이용 환자 중 특정지역 거주 비율) vs 지역친화도(지역사회 중심: 지역주민 총 이용량 중 특정병원 이용 비율)"
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "ha_sec_07",
+                chapter: "6장. 인사행정과 재무행정",
+                pages: "43p ~ 50p",
+                title: "엽관 vs 실적주의 · 직위분류제 · 교육훈련 · 평정오류 · 예산원칙과 제도",
+                blocks: [
+                    {
+                        heading: "인사행정 변천: 엽관주의 vs 실적주의 & 계급제 vs 직위분류제 (43p ~ 44p)",
+                        table: {
+                            headers: ["비교 항목", "핵심 내용 정리"],
+                            rows: [
+                                ["정실주의 vs 엽관주의", "• 정실주의(영국): 개인적 친분·온정·혈연·학연 기준 임용\n• 엽관주의(미국 잭슨): 정당 충성도·공헌도 기준 교체임용('전리품은 승리자에게') → 민주통제 용이·강력한 정책수행 / 정치적 중립 곤란·위인설관·전문성 저하"],
+                                ["실적주의 (4대 속성)", "① 능력·자격주의 ② 임용상 기회균등 및 공개경쟁채용 ③ 정치적 중립 ④ 신분보장 (미국 펜들턴법으로 정식 확립) → 능률성·전문성·안정성 확보 / 경직성·형식화·대응성 저해 우려"],
+                                ["계급제 vs 직위분류제", "• 계급제(영국형): 인간 중심, 폐쇄형, 일반행정가주의, 계급 최하위 모집, 신분보장·인사배치 신축성 우수\n• 직위분류제(미국형): 직무(일) 중심, 개방형, 전문행정가주의, 모든 직급 모집, 직무급 실현·권한책임 명확"],
+                                ["직위분류제 5대 단위", "직위(1인 직무 최소단위) → 직급(종류·곤란도·책임도 유사군, 동일보수) → 직렬(종류 유사, 곤란도·책임도 상이: 보건직렬) → 직군(직렬의 집합: 기술직군) / 등급(종류는 다르나 곤란도·보수 유사)"]
+                            ]
+                        }
+                    },
+                    {
+                        heading: "직무분석·직무평가 · 교육훈련 · 근무성적평정 오류 · 보수 (45p ~ 47p)",
+                        items: [
+                            "직위분류제 수립절차: 준비작업 → 직무조사(직무기술서 작성) → 직무분석 → 직무평가 → 직무명세서(인적요건 초점) → 정급(배치) → 사후유지관리",
+                            "직무평가 4대 방법: 비계량적(정성적) = ① 서열법(직무 종합비교 상대적 중요도 결정, 소규모 적합) ② 직무분류법(등급기준표 배정, 정부기관 널리 사용) / 계량적(정량적) = ③ 점수법(평가요소별 점수화) ④ 요소비교법(대표직무 선정 비교)",
+                            "교육훈련 방법 13종: 강의(기본지식 없을 때), 포럼(공개성·새 견해), 패널토의(4~6명 전문가 단상토론), 심포지엄(2~3명 전문가 발표+공개토론, 전원 전문가), 버즈세션(6-6 분단토의 후 전체 통합), 세미나(참가자 전원 전문가·연구자), 브레인스토밍(비판금지·자유분방 아이디어), 사례연구, 신디케이트(분반별 과제 연구·토의 후 전원에게 보고·비판), 역할극, OJT(직장 내 훈련), 감수성훈련(과제·사회자 없이 자유토론으로 태도·인간관계 개선), PBL(문제중심학습)",
+                            "근무성적평정 방법 & 오류: 도표식(주관적, 오류 발생 쉬움), 강제배분법(집단비율 강제할당으로 관대화·중심화 방지), 강제선택법(헤일로효과 방지), 체크리스트(프로브스트식), BARS(행태기준척도법=도표식+중요사건기록법), 다면평가제(360도 평가) / 평정 오류: 연쇄(후광)효과, 혼효과(낮게 평가), 관대화·중심화·가혹화 경향, 시간적 근접오류(최근 실적 가중), 상동적 오차(고정관념)",
+                            "보수체계 & 행정구제: 연공급(호봉제), 직무급(동일직무 동일보수), 직능급, 연봉제, 성과급 / 옴부즈맨제도(국민권익위원회 민원 조사·시정권고) / 행정서비스헌장(영국 시민헌장 유래, 우리나라 1998 도입)"
+                        ]
+                    },
+                    {
+                        heading: "재무행정: 예산의 원칙 · 종류 · 집행 신축성 · 예산제도 (48p ~ 50p)",
+                        items: [
+                            "재정 3대 원칙: ① 양출제입의 원칙(지출 먼저 책정 후 수입 조달) ② 수지균형의 원칙 ③ 능력의 원칙 / 예산과정 4단계: 편성(행정부) → 심의(입법부) → 집행(행정부) → 결산(입법부)·회계검사(감사원)",
+                            "전통적 예산 8대 원칙과 예외: ① 공개성(예외: 국방·외교·특수활동비) ② 명료성(예외: 총액계상예산) ③ 정확성/엄밀성(예산·결산 지나친 불일치 금지) ④ 완전성/예산총계주의(예외: 순계예산·기금·수입대체경비) ⑤ 단일성(예외: 특별회계·추경·기금) ⑥ 사전승인/사전의결(예외: 준예산·사고이월·전용·예비비) ⑦ 통일성/국고통일(예외: 목적세·특별회계·기금) ⑧ 한정성(목적외·초과·연도경과 금지, 예외: 이용·전용·예비비·추경·이월·계속비)",
+                            "현대적(행정부) 예산 5대 원칙(스미스): ① 행정부 책임의 원칙(가장 중요) ② 행정부 사업계획의 원칙 ③ 행정부 재량의 원칙 ④ 신축성의 원칙 ⑤ 보고의 원칙",
+                            "예산 불성립 시 제도: ① 준예산(한국·독일: 회계연도 개시 전 미의결 시 국회 의결 없이 전년도 예산에 준해 집행) ② 잠정예산(영국·일본: 수개월분 국회 사전의결 집행) ③ 가예산(프랑스: 최초 1개월분 국회 의결 집행) / 추가경정예산(국회 성립 후 변경 사유 발생 시 편성)",
+                            "예산 집행의 신축성 유지방안: ① 이용(입법과목 장·관·항 간 상호융통, 국회 사전의결 필요) ② 전용(행정과목 세항·목 간 상호융통, 국회 의결 불필요·기재부장관 승인) ③ 이체(정부조직 개편으로 책임소관 변경) ④ 사고이월(지출원인행위 후 불가피한 사유로 다음 연도 이월) ⑤ 예비비(예측 불가 지출 충당, 사후 국회 승인) ⑥ 계속비(5년 이내, 예외 10년 이내)",
+                            "예산제도 6가지: ① 품목별 예산(LIBS: 통제·투입중심) ② 성과주의 예산(PBS: 사업·관리중심, 예산액=단위원가×업무량) ③ 계획예산제도(PPBS: 기획중심, 장기계획+단기예산 결합) ④ 영기준예산제도(ZBB: 감축·우선순위 중심, 전년도 기준 없이 0에서 재편성) ⑤ 일몰법 예산 ⑥ 자본예산제도(CBS)"
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "ha_sec_08",
+                chapter: "7장. 보건기획과 보건정책",
+                pages: "51p ~ 62p",
+                title: "MBO · 보건기획 원칙·방법론 · 우선순위 · 사업평가 · 정책과정과 결정모형",
+                blocks: [
+                    {
+                        heading: "목표관리(MBO) · 보건기획 원칙 · 기획 방법론 (51p ~ 53p)",
+                        items: [
+                            "목표관리(MBO): Y이론 기반, 상급자·부하 협의로 구체적·단기적·수량적 목표 설정 후 평가·환류 / 단점: 장기적·질적 가치 등한시, 형식주의·시간 소요",
+                            "보건기획 일반적 성격: 목적지향성, 미래지향성, 과정지향적(결과지향적 X), 계층적, 행동지향적, 정치적 / 기획의 그레샴 법칙: 정형화된 기획에만 주력하고 비정형적 기획을 기피하는 현상",
+                            "목표설정 SMART 기준: Specific(구체적), Measurable(측정가능한), Appropriate/Achievable(적절·성취가능한), Reasonable/Relevant(합리적·관련있는), Timed(기간을 지닌)",
+                            "보건기획 주요 방법론: 브레인스토밍(비판금지·아이디어 결합), 명목집단기법(한자리 모임·대화 없이 서면 제시·제한적 토의 후 표결), 델파이기법(전문가 익명 설문·전달회수 반복), 간트차트(막대그래프, 계획+통제, 작업계획과 실제 작업량 비교), PERT(낙관·가능·비관 3가지 추정시간)/CPM(1가지 확정시간), 의사결정나무(결정마디·기회마디), 게임이론(제로섬 vs 비제로섬), CBPR(지역사회기반 참여연구)"
+                        ]
+                    },
+                    {
+                        heading: "보건사업 우선순위 결정기준 8가지 & 사업평가 (54p ~ 56p)",
+                        table: {
+                            headers: ["우선순위 기법 / 평가모형", "핵심 공식 및 특징"],
+                            rows: [
+                                ["BPRS (피켓 방법)", "BPRS = (A + 2B) × C [A: 문제의 크기(10점), B: 심각도(10점), C: 사업의 효과성(10점)] → 절대적 결정기준"],
+                                ["PEARL 모형", "PEARL = P × E × A × R × L (적절성·경제적 타당성·수용성·자원 이용가능성·적법성) → 각 0 또는 1점, 하나라도 0점이면 전체 0점 탈락"],
+                                ["Bryant 기준 (최초 체계화)", "① 보건문제의 크기 ② 심각도 ③ 관리가능성(기술적 해결가능성) ④ 지역사회의 관심도"],
+                                ["황금다이아몬드 모델", "미국 메릴랜드주 사용, 상대적 크기·변화경향 이용, 3점 척도(좋음·같음·나쁨), 형평성보다 효율성 추구"],
+                                ["PATCH / CLEAR / MATCH / MAPP", "• PATCH(미국 CDC): 5단계 기획모형(지역사회동원→자료수집→우선순위→수행→평가)\n• CLEAR: NIBP 보완기준(지역사회 역량·적법성·효율성·수용성·자원 활용가능성)\n• MATCH: 우선순위가 이미 정해져 있을 때 적용(현황분석·요구도조사 과정 생략!)\n• MAPP: 6단계 전략기획, 4가지 MAPP 사정 포함"],
+                                ["서치만(Suchman) 5대 평가항목", "① 노력(투입량) ② 성과(결과: 흡연율 감소·환자 발견 증가) ③ 성과의 충족량(적절성/적정성) ④ 효율성 ⑤ 업무진행과정 (※효과성 별도 항목 X)"],
+                                ["논리모델 평가유형", "• 구조평가(투입): 인력·시설·장비·예산 적절성\n• 과정평가(변환): 목표 대비 의도대로 실행 여부·일정 준수\n• 결과평가(산출): 목적·목표 달성 여부, 의도치 않은 결과 확인"]
+                            ]
+                        }
+                    },
+                    {
+                        heading: "정책유형 · 정책의제 설정 · 정책결정 이론모형 11종 (57p ~ 62p)",
+                        items: [
+                            "로위(Lowi) 등의 정책유형: ① 분배정책(특정집단에 이익 배분, 로그롤링·포크배럴) ② 규제정책(행동 구속·인허가·면허, 경쟁적/보호적/자율적 규제) ③ 재분배정책(고소득층→저소득층 소득이전: 누진세·의료급여) ④ 구성정책(정부기구 신설·질병관리청 승격·공무원 보수체계) ⑤ 추출정책(조세·징병·공보의) ⑥ 상징정책(올림픽·문화재 복원)",
+                            "정책의제 설정과정: 사회문제 인지 → 사회적 쟁점화(이슈화) → 공중의제(공중 아젠다) → 정부의제(제도·공식의제)",
+                            "주도집단별 정책의제 설정 3유형: ① 외부주도형(서구 선진국형: 사회문제 → 공중의제 → 정부의제) ② 동원형(후진국·정부주도: 사회문제 → 정부의제 → 공중의제, 새마을운동·가족계획) ③ 내부접근형/음모형(고위관료·독재국가: 사회문제 → 정부의제, 공중의제화를 의도적으로 막음)",
+                            "보건정책 평가 7대 기준: 능률성(효율성), 효과성(목표달성도, 제1기준), 대응성(수혜자 요구·만족도), 국민의 만족도, 형평성(프레데릭슨: 대응성+책임성), 민주성 및 참여성, 적절성(적정성·적합성) ※접근성 X"
+                        ],
+                        table: {
+                            headers: ["정책결정 이론모형", "대표 학자 및 핵심 키워드"],
+                            rows: [
+                                ["합리모형", "전지전능한 결정자, 완전한 합리성, 모든 대안 포괄적 탐색, 경제적 합리성 극대화 (근본적·뿌리 방법)"],
+                                ["만족모형", "마치 & 사이먼: 인간의 인지적 한계로 '제한된 합리성' 추구, 주관적으로 만족할 만한 대안 선택"],
+                                ["점증모형", "린드브롬 & 윌다브스키: 기존 정책을 토대로 약간 향상된 대안 탐색(현 정책 ±α), 정치적 합리성·안정된 민주사회 적합"],
+                                ["혼합(주사)모형", "에치오니: 합리모형(기본적·근본적 결정) + 점증모형(세부적·후속 결정) 절충"],
+                                ["최적모형", "드로어(Dror): 경제적 합리성 + 직관·판단력·창의성 등 '초합리적 요인' 중시, 상위정책결정·환류 강조"],
+                                ["쓰레기통 모형", "코헨·마치·올슨: 조직화된 무정부 상태에서 4가지 흐름(문제·해결책·선택기회·참여자)이 우연히 결합해 결정"],
+                                ["정책창(흐름창) 모형", "킹던(Kingdon): 문제의 흐름·정책의 흐름·정치의 흐름이 합쳐져 정책창이 잠깐 열릴 때 정책 산출"],
+                                ["엘리슨 모형 (1·2·3)", "모델1(합리적 행위자 모형) / 모델2(조직과정모형: 하위조직 내부절차 산물) / 모델3(관료정치모형: 참여자 간 갈등·타협·흥정)"],
+                                ["사이버네틱스 모형", "와이너·애쉬비: 인공두뇌학·자동제어·환류 중시, 프로그램화된 메커니즘, 결과를 전혀 고려하지 않는 비합리적 모형"]
+                            ]
+                        }
+                    }
+                ]
+            }
+        ];
+
+        // ==================== 2-C. 공중보건 요약노트 (1~151p 전 범위 내장 데이터) ====================
+        const PH_FULL_NOTE_SECTIONS = [
+            {
+                id: "ph_sec_01",
+                chapter: "1편. 공중보건의 이해·건강·건강증진·질병",
+                pages: "1p ~ 16p",
+                title: "윈슬로우 정의 · 일차보건의료 · 공중보건사 · 건강모형 · HP2030 · 예방단계",
+                blocks: [
+                    {
+                        heading: "공중보건 개념 · 관련학문 · 일차보건의료 (2p ~ 5p)",
+                        items: [
+                            "윈슬로우(1920) 정의: 조직화된 지역사회의 노력으로 ① 질병예방 ② 수명연장 ③ 신체적·정신적 건강과 효율을 증진시키는 기술과 과학 (최소단위: 지역사회)",
+                            "앤더슨 3대 수단: ① 보건행정(봉사행정) ② 보건교육(조장행정-비용 대비 가장 효과적) ③ 보건관계법규(통제행정-후진국에 효과적)",
+                            "공중보건학 vs 예방의학: 공중보건학은 지역사회·국가 대상, 보건통계 진단, 공공조직 책임, 보건관리·봉사 중심 / 예방의학은 개인·가족 대상, 임상적 진단, 진료·투약 중심",
+                            "프리든의 건강영향 피라미드: ① 사회경제적 요인(영향력 최대) → ② 건강한 선택 환경조성(담뱃값 인상·나트륨 규제) → ③ 장기 지속 예방대책(예방접종·대장내시경 용종제거) → ④ 임상적 개입 → ⑤ 상담 및 교육(개인 노력 필요성 최대)",
+                            "알마아타 선언(WHO, 1978): '2000년까지 모든 사람에게 건강을' / 4A 특성: 접근성(Accessibility), 수용가능성(Acceptability), 주민참여(Availability/Participation-핵심), 지불부담능력(Affordability) ※효율성(X)",
+                            "1차·2차·3차 보건의료: 1차(지역사회 필수·예방·통상질환 기초진료·식수·위생·모자보건·예방접종) / 2차(응급·급성질환·전문의료기관 입원치료) / 3차(회복기 방문간호·장기요양·만성퇴행성질환 관리)"
+                        ]
+                    },
+                    {
+                        heading: "서양 및 한국 공중보건사 · 건강모형 · 건강증진 국제회의 (6p ~ 13p)",
+                        table: {
+                            headers: ["구분", "핵심 인물 및 사건 정리"],
+                            rows: [
+                                ["서양 공중보건사", "• 고대(기원전~500년): 히포크라테스 장기설(악기설)·4체액설, 갈레누스 위생(hygiene), 로마 상수도·공중목욕탕·아스티노미\n• 중세(500~1500년): 십자군 원정 콜레라·나병, 페스트(흑사병), 1383 마르세유 검역소\n• 여명기(1500~1850년): 존 그란트(1662 최초 사망통계), 라마치니(1700 노동자 질병론, 산업보건 아버지), 프랭크(의료경찰체계), 제너(1789 우두종두법), 채드윅(1842 열병보고서), 영국(1848 최초 공중보건법)\n• 확립기(1850~1900년): 존 스노우(1855 브로드가 펌프 콜레라 점지도·근대역학 아버지), 라스본(1859 방문간호·보건소 효시), 파스퇴르·코흐·리스터·페텐코퍼, 비스마르크(1883 질병보호법)\n• 발전기(1900년대 이후): 골드버거(1914 펠라그라 영양결핍 규명), 도슨보고서(1920), WHO 발족(1948), 프래밍햄 심장연구(1948), 돌&힐(1950 흡연-폐암)"],
+                                ["한국 공중보건사", "• 고려: 태의감·상의국·상약국·혜민국·제위보·동서대비원 / 조선: 전의감·내의원·혜민서·제생원·동서활인서 / 조선말기: 지석영 종두법(1879), 광혜원(1885), 갑오경장 위생국 신설(1894)\n• 변천: 위생국(1894) → 경찰국 위생과(1910) → 위생국(1945) → 보건후생부(1946) → 사회부 보건국(1948) → 보건부 독립(1949) → 보건사회부(1955) → 보건복지부(1994)"],
+                                ["건강모형 & 결정요인", "• 블랙리포트(영국, 1980): 전문직 < 육체노동자 사망률·이환율 높음\n• 생의학적 모형(단일병인론·치료중시) / 생태학적 모형(숙주·병인·환경, 환경 중시) / 사회생태학적 모형(숙주·외부환경·개인행태) / 전인적·총체적 모형(생활습관·환경·생물학적특성·보건의료체계) / 웰니스 모형(던, 잠재력 극대화)"],
+                                ["건강증진 회의 & HP2030", "• 1차 오타와(1986): 옹호·가능화·조정 / 건강한 공공정책·지지적 환경·지역사회 활동·개인기술 개발·보건의료서비스 재설정\n• 2차 애들레이드(건강한 공공정책) → 3차 선즈볼(지지적 환경) → 4차 자카르타(건강은 가치있는 투자) → 5차 멕시코(건강불균형 해소) → 6차 방콕 → 7차 나이로비 → 8차 헬싱키(HiAP 모든 정책에서 보건) → 9차 상하이(SDGs 연계)\n• 제5차 HP2030: 비전 '모든 사람이 평생 건강을 누리는 사회' / 건강수명 연장(73.3세) + 건강형평성 제고(소득 상위·하위 20% 격차 7.6세 이하, 지역 격차 2.9세 이하) / 6대 분과"]
+                            ]
+                        }
+                    },
+                    {
+                        heading: "질병자연사(레벨과 클라크) & 질병발생설 변천 (16p)",
+                        items: [
+                            "질병발생설 변천: 종교설(천벌·신벌) → 점성설(우주설) → 장기설(Miasma) → 전염설(접촉감염설) → 세균설(미생물병인론) → 다인설(다요인설)",
+                            "레벨과 클라크 5단계 예방: ① 비병원성기(전병기: 환경위생·건강증진·특수예방·예방접종 → 1차 예방) ② 초기병원성기(증병기·잠복기: 조기발견·조기치료 → 1차·2차 예방) ③ 불현성감염기(조기질환기: 집단검진·조기진단·조기치료 → 2차 예방) ④ 현성질환기(진병기: 악화방지·장애제한 → 2차 또는 3차 예방) ⑤ 회복기/사망(정병기: 재활·잔여능력 최대화·사회복귀 → 3차 예방)"
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "ph_sec_02",
+                chapter: "2편. 역학의 이해 · 연구방법 · 타당도 · 바이어스",
+                pages: "17p ~ 27p",
+                title: "역학설계 · 민감도/특이도/예측도 · 힐 기준 · 바이어스 · RR/AR/OR · 유행곡선",
+                blocks: [
+                    {
+                        heading: "타당도·신뢰도 · 힐(Hill) 9기준 · 바이어스 (17p ~ 20p)",
+                        items: [
+                            "내적 타당도(표본→연구가능모집단 추론 타당성, 바이어스 적을수록 높음) vs 외적 타당도(연구결과를 다른 집단·시기·상황으로 일반화할 수 있는지)",
+                            "선별검사 공식: 민감도 = a/(a+c), 특이도 = d/(b+d), 위음성률 = c/(a+c), 위양성률 = b/(b+d), 양성예측도(PPV) = a/(a+b), 음성예측도(NPV) = d/(c+d)",
+                            "진단기준 경계값 변경: 기준을 낮추면(예: 공복혈당 126→110mg/dL) 민감도↑·특이도↓ / 기준을 높이면 민감도↓·특이도↑ / 두 검사 동시 양성 판정 = 기준 상향 효과(특이도↑), 어느 하나라도 양성이면 판정 = 기준 하향 효과(민감도↑)",
+                            "신뢰도(재현성·정밀성) 지표: 일치율 = (a+d)/(a+b+c+d), 카파(Kappa) 통계량, 상관계수, 블랜드-알트만 도표",
+                            "힐(Hill) 9가지 인과관계 기준: ① 시간적 선후관계(필수 전제조건) ② 연관성의 강도 ③ 연관성의 일관성 ④ 연관성의 특이성 ⑤ 용량-반응 관계 ⑥ 생물학적 설명가능성 ⑦ 기존 학설과 일치 ⑧ 실험적 입증 ⑨ 기존 인과관계와의 유사성",
+                            "바이어스(계통오차): ① 선택 바이어스(무응답·버크슨·선택적 생존·자발적 참여·추적관찰 탈락·기간차이/Length bias) ② 교란 바이어스(설명변수와 결과변수 모두와 관련되나 중간매개변수는 아닌 제3의 변수 → 계획단계에서 제한·짝짓기·무작위배정, 분석단계에서 층화·다변량분석으로 통제) ③ 정보 바이어스(면담자·측정·기억소실·회상·호손효과·확인·시간·출판·인지 바이어스)"
+                        ]
+                    },
+                    {
+                        heading: "역학적 연구방법 · 위험도 지표(RR/AR/AF/OR) · 유행곡선 (21p ~ 27p)",
+                        table: {
+                            headers: ["연구방법 / 지표", "핵심 특징 및 산출 공식"],
+                            rows: [
+                                ["기술역학", "인적(연령·성별 등)·지역적·시간적(추세·순환/주기·계절·단기·불규칙) 특성 기술 및 가설 설정 / 생태학적 연구(생태학적 오류 주의), 사례연구, 사례군연구, 단면연구(유병률 산출)"],
+                                ["환자-대조군 연구(후향적)", "질병군 vs 대조군 과거 노출 비교 / 희귀질환·긴 잠복기에 유리, 교차비(OR = ad/bc) 산출 / 회상·선택·버크슨 바이어스 주의"],
+                                ["코호트 연구(전향적/후향적)", "비노출군 vs 노출군 추적관찰하여 질병 발생 비교 / 시간적 선후관계 명확, 발생률·비교위험도(RR)·기여위험도(AR)·기여위험분율(AF) 산출 / 희귀질환 부적합, 탈락 바이어스 주의"],
+                                ["위험도 공식", "• 비교위험도(RR) = [a/(a+b)] ÷ [c/(c+d)] (RR=1 무연관, RR>1 위험요인, RR<1 예방효과)\n• 기여위험도(AR) = 노출군 발생률 - 비노출군 발생률 (노출 제거 시 예방 가능 규모)\n• 기여위험분율(AF) = [(RR - 1) / RR] × 100 (%)\n• 교차비(OR) = (a × d) / (b × c) (발생률 10% 이하 희귀질환에서 RR의 좋은 추정치)"],
+                                ["집단면역 & 감염재생산수", "• 기초감염재생산수(R₀) 결정요인: 전파확률(β) × 접촉횟수(κ) × 전파기간(D)\n• R > 1(유행) / R = 1(풍토병 유지) / R < 1(소멸) / 유행 차단 집단면역 한계밀도 p ≥ (R₀ - 1) / R₀"],
+                                ["유행곡선 4유형", "• 단일봉형: 공동노출원(돼지고기 살모넬라 식중독 등) • 단일봉·고원형: 오염원 지속 노출 • 다봉형: 간헐적 노출(학교 식수오염 등) • 증식형: 사람 간 전파·비말 호흡기감염병(홍역 등, 정점 간격 일정)"]
+                            ]
+                        }
+                    }
+                ]
+            },
+            {
+                id: "ph_sec_03",
+                chapter: "3편. 질병의 발생 · 감염병 역학관리 · 검역 · 법정감염병",
+                pages: "27p ~ 48p",
+                title: "고든 지렛대 · 감염력/병원력/독력 · 백신 · 검역 격리일수 · 법정감염병·만성질환",
+                blocks: [
+                    {
+                        heading: "감염병 자연사 · 병원체-숙주 지표 · 면역 및 백신 (29p ~ 33p)",
+                        items: [
+                            "감염성질환 개념: 현성감염(증상 발현) vs 불현성감염(무증상, 혈청검사로 확인: 일본뇌염·폴리오 많음) vs 잠재감염(증상 없이 병원체 보유: 결핵·B형간염·단순포진)",
+                            "병원체-숙주 상호작용 지표: ① 감염력(감수성자 중 감염자 비율, ID₅₀) ② 병원력(감염자 중 현성 발병자 비율) ③ 독력(현성감염자 중 중증·장애·사망 비율) ④ 치명률(환자 중 사망자 비율)",
+                            "보균자 유형: 잠복기 보균자(발병 전 배출: 홍역·백일해·유행성이하선염 등 호흡기계) / 회복기 보균자(증상 소실 후 배출: 장티푸스·세균성이질 등 소화기계) / 건강 보균자(전 증상 없이 지속 배출: 장티푸스·B형간염·폴리오)",
+                            "감물학적 전파: 직접전파(피부접촉·비말·태반 수직감염) vs 간접전파(활성매개체: 기계적 전파-파리 / 생물학적 전파-증식형·발육형·발육증식형·배설형·경란형 / 비활성매개체: 물·식품·공기·비말핵·개달물)",
+                            "면역 & 백신 분류: 자연수동면역(태반·모유, 생후 4~6개월 유효) / 인공수동면역(면역글로불린·항독소, 즉시 효과·일시적) / 생균백신(BCG, MMR, 수두, 황열, 폴리오 Sabin 경구용, 탄저) / 사균백신(백일해, B형간염, Hib, 폐렴구균, 장티푸스, A형간염, 콜레라, 폴리오 Salk 주사용, 신증후군출혈열) / 톡소이드(디프테리아·파상풍·보툴리눔)",
+                            "감염병 관리 3대 원칙: ① 병원소 관리(살처분·환자격리·치료) ② 전파과정 차단관리(검역·매개곤충·환경/식품/개인위생 손씻기·마스크) ③ 숙주관리(예방접종·영양·조기발견)"
+                        ]
+                    },
+                    {
+                        heading: "검역감염병 격리기간 · 법정감염병 · 주요 감염병 & 진단검사 (34p ~ 48p)",
+                        table: {
+                            headers: ["구분", "핵심 암기 사항"],
+                            rows: [
+                                ["검역감염병 최대 잠복기", "콜레라 5일 / 황열·페스트 6일 / SARS·동물인플루엔자 인체감염증 10일 / MERS·코로나19 14일 / 에볼라바이러스병 21일"],
+                                ["법정감염병 등급·신고", "• 제1급(에볼라·마버그·라싸·크리미안콩고·남아메리카·리프트밸리열, 두창, 페스트, 탄저, 보툴리눔독소증, 야토병, 신종감염병증후군, SARS, MERS, 동물인플루엔자, 신종인플루엔자): 즉시 신고·음압격리\n• 제2급(결핵·B형간염·홍역·콜레라·장티푸스·파라티푸스·세균성이질·장출혈성대장균·A형간염·백일해·유행성이하선염·풍진·폴리오·수막구균·성홍열·한센병·수두·디프테리아·CJD/vCJD 등): 24시간 이내 신고\n• 제3급(파상풍·일본뇌염·C형간염·말라리아·레지오넬라증·비브리오패혈증·쯔쯔가무시증·렙토스피라증·브루셀라증·공수병·황열·큐열·웨스트나일열·라임병·E형간염·진드기매개뇌염·유비저·치쿤구니야열·SFTS·지카바이러스·매독·AIDS): 24시간 이내 신고\n• 제4급(인플루엔자·회충·편충·요충·간흡충·폐흡충·장흡충·수족구병·임질·클라미디아·연성하감·성기단순포진·첨규콘딜롬·VRE·MRSA·MRPA·VRSA·CRE·장관감염증·급성호흡기감염증·해외유입기생충·엔테로바이러스·HPV): 7일 이내 표본감시"],
+                                ["감염병위기경보 4단계", "관심(Blue) → 주의(Yellow) → 경계(Orange) → 심각(Red)"],
+                                ["모기·매개체 & 감염병", "• 중국얼룩날개모기(말라리아) / 작은빨간집모기(일본뇌염) / 흰줄숲모기·이집트숲모기(뎅기열·지카·황열·치쿤구니야)\n• 가을철 3대 열성질환: 쯔쯔가무시증(털진드기·리케차·가피), 렙토스피라증(들쥐 배설물·세균·와일씨병), 신증후군출혈열(등줄쥐·한탄바이러스·발열/저혈압/핍뇨/이뇨/회복기)\n• 결핵 집단검진: 성인(X선 간접 → X선 직접 → 객담검사 '간직객') / 아동(TB-test → X선 직접 → 객담검사 '티직객')"],
+                                ["감염병 진단검사", "장티푸스(Widal test) / 성홍열(Dick test) / 디프테리아(Schick test) / 한센병(Lepromin test) / 매독(Wassermann test) / 에이즈(ELISA 선별, Western blot 확진) / 결핵(PPD·TB test, 객담도말·배양)"]
+                            ]
+                        }
+                    }
+                ]
+            },
+            {
+                id: "ph_sec_04",
+                chapter: "4편. 모자·만성·노인보건 · 인구와 가족계획 · 보건통계",
+                pages: "49p ~ 75p",
+                title: "모자보건 지표·검진 · 만성질환(암/당뇨/대사증후군) · 인구구조·부양비 · 보건지표",
+                blocks: [
+                    {
+                        heading: "모자보건 · 만성질환(암검진·당뇨·대사증후군) · 노인보건 (49p ~ 56p)",
+                        items: [
+                            "모자보건 용어: 임산부(임신 중~분만 후 6개월 미만) / 영유아(6년 미만) / 신생아(출생 후 28일 이내) / 영아(1년 이내) / 주산기(임신 28주 이후~생후 1주) / 미숙아(임신 37주 미만 또는 출생체중 2.5kg 미만) / 조산아 4대 관리 = 체온·영양·호흡관리·감염방지(체중관리 X)",
+                            "정기 건강진단 기준: 임산부(임신 28주까지 4주마다 1회 → 29~36주 2주마다 1회 → 37주 이후 1주마다 1회) / 영유아(1년 이내 1개월마다 1회, 1년 초과~5년 이내 6개월마다 1회) / 미숙아(퇴원 후 7일 이내 1회)",
+                            "국가암검진 기준: 위암(만 40세↑ 남녀·2년), 유방암(만 40세↑ 여성·2년), 자궁경부암(만 20세↑ 여성·2년), 폐암(만 54~74세 고위험군 30갑년↑·2년), 대장암(만 50세↑ 남녀·1년), 간암(만 40세↑ 고위험군·6개월)",
+                            "당뇨병 진단기준: 당화혈색소(HbA1c) ≥ 6.5%, 8시간 이상 공복혈장혈당 ≥ 126mg/dL, 75g 경구포도당부하 2시간 혈당 ≥ 200mg/dL, 또는 당뇨 증상+임의혈당 ≥ 200mg/dL",
+                            "대사증후군(ATP III, 5개 중 3개 이상): 허리둘레(남 ≥90cm, 여 ≥85cm), 중성지방 ≥150mg/dL, HDL콜레스테롤(남 <40mg/dL, 여 <50mg/dL), 혈압 ≥130/85mmHg, 공복혈당 ≥100mg/dL",
+                            "집단검진 바이어스: 조기발견 바이어스(Lead-time bias), 기간차이 바이어스(Length bias), 선택 바이어스, 과다진단 바이어스 / 노인 활동평가: ADL(일상생활수행능력), IADL(수단적 일상생활수행능력)"
+                        ]
+                    },
+                    {
+                        heading: "인구론 · 인구변천 · 부양비 · 생명표 · 보건통계(율/비/분율·대푯값·가설검정) (57p ~ 75p)",
+                        table: {
+                            headers: ["통계 / 인구 지표", "공식 및 핵심 포인트"],
+                            rows: [
+                                ["인구이론 & 변천", "• 맬서스(인구 기하급수·식량 산술급수, 도덕적 절제 강조·피임 반대) vs 신맬서스(피임 중시) vs 적정인구론(캐넌) vs 안정·정지인구론(롯카)\n• 블래커 5단계: 고위정지기 → 초기확장기 → 후기확장기 → 저위정지기 → 감퇴기 (우리나라 3~4단계 이행)\n• 고령화 단계(65세 이상 인구 비율): 고령화사회(7%↑) → 고령사회(14%↑, 2018년 진입) → 초고령사회(20%↑)"],
+                                ["부양비 & 출산력 지표", "• 총부양비 = [(0~14세 + 65세 이상) / 15~64세] × 100 / 유소년부양비 = (0~14세 / 15~64세) × 100 / 노년부양비 = (65세 이상 / 15~64세) × 100 / 노령화지수 = (65세 이상 / 0~14세) × 100\n• 대체출산율 = 합계출산율 2.1명 (1.3명 이하 = 초저출산국가)"],
+                                ["사망 및 이환 지표", "• 조사망률 = (총사망자수 / 연앙인구) × 1,000 / 영아사망률 = (1세 미만 사망아수 / 출생아수) × 1,000 (국가 보건수준 대표 지표)\n• α-index = 영아사망자수 / 신생아사망자수 (1에 가까울수록 보건수준 우수)\n• 비례사망지수(PMI) = (50세 이상 사망자수 / 총사망자수) × 100 / 치명률 = (질병사망자수 / 질병환자수) × 100\n• 이차발병률 = [최장 잠복기 내 2차 발병자수 / 감수성 접촉자수(발단환자 제외)] × 100\n• 유병률과 발생률 관계: P ≈ I × D (유병률=발생률×이환기간; 이환기간 짧으면 P ≈ I)"],
+                                ["척도 · 대푯값 · 산포도", "• 척도: 명목척도(최빈값) → 서열척도(중위수·최빈값) → 등간척도(절대영점X, 온도·IQ, 가감만 가능) → 비율척도(절대영점O, 키·몸무게·나이, 가감승제 가능)\n• 산술평균(극단치 영향 큼), 기하평균(증가율·변동률), 조화평균(속도·단위당 평균), 중앙값(50백분위수·2사분위수), 최빈값\n• 범위, 편차(합=0), 분산, 표준편차(√분산), 사분위수범위(Q75-Q25), 변이계수(CV = 표준편차/평균 × 100)\n• 정규분포: μ±1σ(68.26%), μ±2σ(95.44%), μ±3σ(99.73%) / Z값 = (X - μ) / σ"],
+                                ["통계 검정방법", "• t-검정: 두 집단 평균 비교(독립표본·대응표본) / ANOVA(F-검정): 3집단 이상 평균 비교\n• 카이제곱(χ²) 검정: 명목형 범주 간 연관성 검정 / 상관분석(r, -1~+1) & 회귀분석: 연속변수 간 관련성·예측식"]
+                            ]
+                        }
+                    }
+                ]
+            },
+            {
+                id: "ph_sec_05",
+                chapter: "5편. 환경위생 · 상하수도 · 주택/의복 · 환경보전 · 소독",
+                pages: "76p ~ 100p",
+                title: "온열지수 · 공기/CO/CO₂ · 정수/수질(DO/BOD) · 하수/폐기물 · 스모그 · 소독/위해성평가",
+                blocks: [
+                    {
+                        heading: "온열요소·지수 · 공기오염 · 상수 정수처리 및 수질지표 (76p ~ 82p)",
+                        items: [
+                            "온열요소: 기온(백엽상 1.2~1.5m), 기습(상대습도=절대습도/포화습도×100, 포차=포화습도-절대습도, 기온↑ 시 상대습도↓), 기류(실내 쾌적 0.2~0.3m/s, 카타온도계 100~95°F), 복사열(거리 제곱에 반비례, 흑구온도계)",
+                            "온열지수: 불쾌지수(DI = 0.72(건구+습구) + 40.6, 기온·기습만 반영, DI≥75 약 50%·DI≥80 대부분 불쾌감), 감각온도(습도 100%·무풍 기준), 카타냉각력, 습구흑구온도지수(WBGT: 고열작업장·옥외 평가)",
+                            "실내공기 지표: CO₂(허용량 0.1%=1,000ppm) / 대기오염 지표: SO₂ / 일산화탄소(CO): 불완전연소 시 발생, Hb 친화력이 산소의 250~300배 → CO-Hb 형성 산소결핍증(50% 구토, 60% 혼수, 70% 사망)",
+                            "상수 정수과정: 취수 → 도수 → 정수(침전-보통침전/약품침전 → 폭기-냄새·맛·철·망간·가스 제거 → 여과 → 소독) → 송수 → 배수 ※소독은 생략 불가",
+                            "염소소독 & THM: Cl₂ + H₂O → HCl + HClO(차아염소산) → H⁺ + OCl⁻ / 살균력: HClO > OCl⁻ > 클로라민(결합잔류염소) / 불연속점(파괴점) 이상 주입 시 잔류염소 검출·세균 부활현상 방지 / 트리할로메탄(THM, 발암성)은 염소반응시간 길고 pH·휴민산 높을수록 증가",
+                            "먹는물·수질지표: 질산성질소 10mg/L 이하(청색아 유발), 암모니아성질소(최근 오염), 대장균군(분변오염 세균학적 지표) / 용존산소(DO)는 수온↓·기압↑·유속↑·염분↓ 시 증가 / BOD(20℃ 5일간 미생물 유기물 분해 산소소모량)가 높으면 오염 심하고 DO 낮음"
+                        ]
+                    },
+                    {
+                        heading: "하수처리 · 폐기물 · 채광/조명/CLO · 환경협약/스모그 · 소독/위해성평가 (83p ~ 100p)",
+                        table: {
+                            headers: ["환경·소독 주제", "핵심 정리 내용"],
+                            rows: [
+                                ["하수처리 & 오니", "• 예비처리(물리적: 스크린·침사·침전) → 본처리(생물학적: 혐기성-부패조/임호프탱크, CH₄ 발생 / 호기성-활성오니법 최적 F/M비 0.3~0.6·벌킹 주의, 살수여상법-여재 미생물막·벌킹 없음, 산화지법) → 오니처리"],
+                                ["폐기물 매립 복토", "• 3R(감량화 Reduce · 재이용 Reuse · 재활용 Recycle) / EPR(생산자책임재활용) / 일일복토 15cm 이상, 중간복토 30cm 이상(기울기 2% 이상), 최종복토 하부→상부 '가차배식'(가스배제층 30cm·차단층 45cm·배수층 30cm·식생대층 60cm)"],
+                                ["채광·조명 & CLO", "• 채광 창면적: 방바닥의 1/7~1/5(14~20%), 환기 창면적: 1/20 이상, 개각 4~5°, 입사각 28° 이상 / 교실·사무실 표준조도 300~600Lux(300Lux 이상) / 1 CLO 보온력 = 약 9℃"],
+                                ["국제환경협약 & 오염사건", "• 람사협약(1971 습지) → 스톡홀름(1972 인간환경선언·UNEP)·런던협약(1972 해양오염) → 비엔나협약(1985 오존층) → 몬트리올의정서(1987 CFC·할론 규제) → 바젤협약(1989 유해폐기물 이동) → 리우회의(1992 기후변화협약·생물다양성) → 교토의정서(1997 6대 온실가스) → 파리협정(2015 NDC·1.5~2℃)\n• 미나마타병(수은·중추신경), 이타이이타이병(카드뮴·골연화증/단백뇨), 러브커낼(PCB·다이옥신), 보팔(메틸이소시안염 MIC), 세베소(다이옥신 TCDD)"]
+                            ]
+                        },
+                        items: [
+                            "소독력 강도: 멸균(아포까지 사멸) > 살균 > 소독 > 방부 / 건열멸균(170℃ 1~2시간, 유리·주사기·분말) vs 습열멸균(고압증기 121℃ 20분 아포 최고, 자비소독 100℃ 15~20분, 간헐멸균 100℃ 30분×3일, 저온살균 62~65℃ 30분, 초고온순간살균 135℃ 2초)",
+                            "주요 소독제: 석탄산(3~5%, 유기물에도 안정·금속 부식), 크레졸(석탄산계수 2, 비누액 혼합 3%), 에틸알코올(70~75% 최적, 아포 무효), 역성비누(손·식기·식품 소독), 질산은(신생아 임균성 안염 점안)",
+                            "건강 위해성 평가 4단계: ① 유해성 확인(위험 여부 질적 평가) → ② 용량-반응 평가(정량화) → ③ 노출 평가(생체·환경 모니터링) → ④ 위해도 결정(위해성 = 유해성 × 노출량) [확·용·노·결]"
+                        ]
+                    }
+                ]
+            },
+            {
+                id: "ph_sec_06",
+                chapter: "6편. 산업보건 · 식품위생 · 기생충 · 보건영양",
+                pages: "101p ~ 130p",
+                title: "산업재해/직업병/소음/진동/고온 · HACCP/식중독 · 기생충 숙주 · 영양소/비만지수",
+                blocks: [
+                    {
+                        heading: "산업보건: 재해이론·지표 · 직업병 · 소음·진동·고온·잠함병 (101p ~ 114p)",
+                        items: [
+                            "작업환경관리 우선순위: 대치(가장 근본적: 물질·장비·공정 대치) → 환기(전체환기/희석환기 vs 국소배기/발생원 제거)·격리 → 개인보호구(최후 수단)",
+                            "노출기준(ACGIH TLV): TLV-TWA(8시간 시간가중평균), TLV-STEL(15분 단시간 노출기준, 1일 4회 이하·간격 60분 이상), TLV-C(천정값: 순간도 초과 금지) / BEIs(생물학적 노출지수)",
+                            "산업재해 모형·지표: 하인리히(1:29:300, 도미노 5단계 중 3단계 불안전한 행동·상태 제거가 핵심) vs 버드(신도미노 1:10:30:600, 경영자 통제관리 강조) / 도수율 = (재해건수/연근로시간)×1,000,000 / 강도율 = (근로손실일수/연근로시간)×1,000 / 건수율 = (재해건수/평균근로자수)×1,000",
+                            "소음·진동·온열·압력: 소음 허용기준 8시간 90dB(A)·4시간 95dB(A)·2시간 100dB(A)(5dB↑ 시 시간 1/2), 충격소음 상한 140dB(A), 소음성 난청 4,000Hz(C5-dip) / 국소진동: 레이노드 현상(수지 혈관수축·창백) / 열사병(체온조절 중추장애·무한·피부건조) vs 열경련(수분·염분 손실·근육경련·식염수 보충) / 잠함병(고압→감압 시 질소 기포 혈관폐색·관절통·고압산소요법)"
+                        ]
+                    },
+                    {
+                        heading: "식품위생(HACCP·식중독) · 기생충 · 보건영양(비타민·비만지수) (115p ~ 130p)",
+                        table: {
+                            headers: ["영역", "핵심 정리 포인트"],
+                            rows: [
+                                ["HACCP & 식중독", "• HACCP 7원칙: 위해요소 분석(HA) → 중요관리점(CCP) 설정 → 한계기준(CL) 설정 → 모니터링 → 개선조치 → 검증 → 기록보관\n• 황색포도상구균: 잠복기 1~6시간(평균 3시간 최단), 내열성 장독소(가열해도 파괴 안 됨), 화농성 상처·김밥/유제품\n• 보툴리누스균: 신경독소·이완성 마비·복시/연하곤란·치명률 가장 높음, 통조림/병조림, 독소는 열에 약함(80℃ 30분 파괴)\n• 장염비브리오: 호염균(해수 3~5%), 여름철 어패류 생식, 70℃ 15분 가열 사멸 / 노로바이러스: 겨울철 굴 등, 2차 감염 가능\n• 자연독·곰팡이독: 복어(테트로도톡신), 마비성 조개(삭시톡신), 감자(솔라닌), 청매(아미그달린), 독미나리(시큐톡신), 피마자씨(리신), 땅콩·곡류 아플라톡신(간암)"],
+                                ["기생충 숙주 & 진단", "• 선충류: 회충·편충·요충(스카치테이프법, 항문주위 소양증)·구충(경피·경구 침입, 흡혈 빈혈)·아니사키스(바다생선·오징어 회)\n• 조충류: 유구조충(돼지고기)·무구조충(쇠고기)·광절열두조충(담수어, 비타민B12 흡수 악성빈혈)\n• 흡충류: 간흡충(제1 왜우렁이→제2 담수어, 담도 기생)·폐흡충(다슬기→민물게·가재, 객담/객혈) / 원충: 이질아메바·톡소포자충(고양이)"],
+                                ["영양소 & 비만지수", "• 열량: 탄수화물 4kcal/g, 단백질 4kcal/g, 지방 9kcal/g / 비타민 결핍: A(야맹증·안구건조), B1(각기병), B2(구각염·설염), B3 니아신(펠라그라 3D), B9 엽산(신경관결손·이분척추), B12(악성빈혈), C(괴혈병), D(구루병·골연화증), K(혈액응고 지연)\n• 카우프지수 = [체중(kg) / 신장(cm)²] × 10⁴ (영유아·학령기 전반) / 뢰러지수 = [체중(kg) / 신장(cm)³] × 10⁷ (학령기)\n• Broca 표준체중 = [신장(cm) - 100] × 0.9 / BMI = 체중(kg) / 신장(m)² (성인 체지방 반영, 25 이상 비만 기준)"]
+                            ]
+                        }
+                    }
+                ]
+            },
+            {
+                id: "ph_sec_07",
+                chapter: "7편. 학교보건 · 보건교육 · 정신보건 · 보건통계 자료원",
+                pages: "131p ~ 151p",
+                title: "학교보건법 · 교육환경보호구역 · 보건교육방법/모형 · 정신건강시설 · 국가건강조사",
+                blocks: [
+                    {
+                        heading: "학교보건 · 교육환경보호구역 · 보건교육 방법 및 행동교정모형 (131p ~ 140p)",
+                        items: [
+                            "학교보건법 직무: 교육부장관(대기오염대응매뉴얼 작성·배포), 교육감(학교설립예정지 통보 30일 이내 교육환경보호구역 설정·고시), 학교의 장(건강검사 실시·학생건강증진계획 수립·감염병 등교중지·휴업), 보건교사(학교보건계획 수립·보건교육자료 수집관리·예방처치/보건지도 ※건강진단 실시는 학교장/의사 직무)",
+                            "교육환경보호구역: 절대보호구역(학교출입문 직선 50m 이내) / 상대보호구역(학교경계 직선 200m 이내 중 절대보호구역 제외) / 교실 조명 300Lux 이상, 소음 55dB 이하, CO₂ 1,000ppm 이하, 1인당 환기량 시간당 21.6㎥ 이상",
+                            "보건교육 방법: 강의(지식 전달, 단시간·경제적) / 배심토의·패널토의(상반된 의견 전문가 4~7명 단상토론+질의) / 심포지엄(전문가 2~5명 발표+공개토론, 청중도 전문가) / 버즈세션·분단토의(6명씩 6분 토의 후 전체 통합) / 세미나(참가자 전원 전문가·연구자) / 역할극(실제 상황 연기, 사전 대본·연습 없이 진행)",
+                            "행동교정모형: 건강신념모형(지각된 민감성·심각성·유익성·장애·행위의 계기·자기효능감) / 계획된 행위이론(태도+주관적 규범+지각된 행위통제) / 사회인지이론(반두라: 상호결정론·자기효능감) / 범이론적 모형(변화단계: 계획전·계획·준비·실천·유지 / 인지적·행동적 변화과정)"
+                        ]
+                    },
+                    {
+                        heading: "정신보건 · 국가건강조사 · 보건행정 핵심 요약 (141p ~ 151p)",
+                        items: [
+                            "정신건강복지법: 정신건강증진시설 3종 = ① 정신의료기관 ② 정신요양시설 ③ 정신재활시설(※정신건강복지센터는 제외) / 정신건강전문요원 4종 = 정신건강임상심리사, 정신건강간호사, 정신건강사회복지사, 정신건강작업치료사 / 정신보건 혁명: 1차(필립 피넬 쇠사슬 해방) → 2차(프로이트 정신분석) → 3차(향정신성 약물) → 4차(지역사회 보건사업)",
+                            "방어기전: 억압(무의식 배제) vs 억제(의식적 참기), 투사(타인 탓), 승화(사회적 수용 에너지 전환), 퇴행(미성숙 단계 후퇴), 합리화(그럴듯한 이유), 전치(대상 이동), 반동형성(반대 행동)",
+                            "국가건강조사 4대 조사: 국민건강영양조사(1998~, 국민건강증진법, 매년, 만 1세 이상 검진·건강설문·영양조사, 질병관리청) / 국민구강건강실태조사(2000~, 구강보건법, 3년마다, 만 5·12세, 보건복지부) / 청소년건강행태조사(2005~, 국민건강증진법, 매년, 중1~고3 익명 온라인, 질병관리청) / 지역사회건강조사(2008~, 지역보건법, 매년, 만 19세 이상 가구방문 면접, 질병관리청·보건소)",
+                            "진료비 지불제도 핵심: 행위별수가제(사후보상·과잉진료 우려·신기술 유도) / 포괄수가제(DRG 7개 질병군·사전보상·진료표준화·과소진료 우려) / 인두제(영국·덴마크, 등록인구 기준·예방중시) / 총액계약제(독일, 사전 총액계약·의료비 통제 강함)"
+                        ]
+                    }
+                ]
+            }
+        ];
+
         // ==================== 3. 앱 전역 상태 및 로컬스토리지 관리 ====================
-        const STORAGE_KEY = "health_exam_mate_state_v3";
-        const AI_KEY_STORAGE_KEY = "health_exam_gemini_api_key_v1";
+        const STORAGE_KEY = "health_civil_exam_state_v3";
+        const AI_KEY_STORAGE_KEY = "health_civil_gemini_api_key_v1";
         const OPTION_CIRCLES = ["①", "②", "③", "④"];
 
         let appState = {
+            darkMode: false,
             greeting: "오늘도 합격을 향해 화이팅!",
             subGreeting: "박유안이 지켜보고있다.",
             examDate: "2026-06-20",
-            darkMode: false,
             solvedMap: {},
             bookmarks: [],
             customQuestions: [],
@@ -1852,7 +2586,7 @@
         let quizState = {
             questions: [],
             currentIndex: 0,
-            title: "",
+            title: "전 범위 학습",
             isMock: false,
             isReview: false,
             sessionAnswers: {},
@@ -1862,35 +2596,26 @@
             timerInterval: null
         };
 
-        let mockSetupConfig = {
-            subject: "ALL",
-            count: 20
-        };
-
+        let mockSetupConfig = { subject: "ALL", count: 20 };
         let selectedAiSubject = "ALL";
         let selectedAiCount = 5;
         let resetConfirmPending = false;
 
-        // ==================== 4. 상태 저장/복원 및 유틸리티 ====================
         function showToast(message) {
             const container = document.getElementById("toast-container");
             if (!container) return;
             const toast = document.createElement("div");
-            toast.className = "px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-slate-800/95 text-white text-xs font-bold shadow-lg border border-slate-700/80 text-center animate-slide-up";
+            toast.className = "px-4 py-2.5 rounded-2xl bg-slate-900/95 dark:bg-slate-800 text-white text-xs font-bold shadow-lg border border-slate-700 animate-slide-up text-center";
             toast.textContent = message;
             container.appendChild(toast);
             setTimeout(() => {
                 toast.style.opacity = "0";
                 toast.style.transition = "opacity 0.25s ease";
                 setTimeout(() => toast.remove(), 260);
-            }, 2600);
+            }, 2400);
         }
 
-        function closeModal(modalId) {
-            const el = document.getElementById(modalId);
-            if (el) el.classList.add("hidden");
-        }
-
+        // ==================== 4. 상태 로드·저장·API키·대시보드 렌더링 ====================
         function loadAppState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -1905,51 +2630,14 @@
                         pdfLastPage: parsed.pdfLastPage || { "공중보건": 1, "보건행정": 1 }
                     };
                 }
-            } catch (e) {
-                // 로컬스토리지 접근 불가 시 기본 상태 유지
-            }
-            applyDarkMode(appState.darkMode);
+            } catch (e) {}
+            applyDarkMode();
         }
 
         function saveAppState() {
             try {
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-            } catch (e) {
-                // 저장 용량 초과 등 예외 무시
-            }
-        }
-
-        function applyDarkMode(isDark) {
-            const htmlEl = document.documentElement;
-            const iconEl = document.getElementById("dark-mode-icon");
-            if (isDark) {
-                htmlEl.classList.add("dark");
-                if (iconEl) iconEl.textContent = "☀️";
-            } else {
-                htmlEl.classList.remove("dark");
-                if (iconEl) iconEl.textContent = "🌙";
-            }
-        }
-
-        function toggleDarkMode() {
-            appState.darkMode = !appState.darkMode;
-            applyDarkMode(appState.darkMode);
-            saveAppState();
-        }
-
-        function initUrlApiKey() {
-            try {
-                const params = new URLSearchParams(window.location.search);
-                const keyFromUrl = params.get("key");
-                if (keyFromUrl && keyFromUrl.trim().length > 10) {
-                    localStorage.setItem(AI_KEY_STORAGE_KEY, keyFromUrl.trim());
-                    const cleanUrl = window.location.origin + window.location.pathname;
-                    window.history.replaceState({}, document.title, cleanUrl);
-                    showToast("🔑 AI 문제 출제 키가 자동으로 등록되었습니다!");
-                }
-            } catch (e) {
-                // URL 파라미터 처리 예외 무시
-            }
+            } catch (e) {}
         }
 
         function getStoredApiKey() {
@@ -1960,88 +2648,360 @@
             }
         }
 
+        function initUrlApiKey() {
+            try {
+                const url = new URL(window.location.href);
+                const keyParam = url.searchParams.get("key");
+                if (keyParam && keyParam.trim()) {
+                    localStorage.setItem(AI_KEY_STORAGE_KEY, keyParam.trim());
+                    url.searchParams.delete("key");
+                    window.history.replaceState({}, document.title, url.pathname + url.search + url.hash);
+                    showToast("🔑 AI 문제 출제 키가 자동으로 등록되었습니다!");
+                }
+            } catch (e) {}
+        }
+
+        function applyDarkMode() {
+            const htmlEl = document.documentElement;
+            const iconEl = document.getElementById("dark-mode-icon");
+            if (appState.darkMode) {
+                htmlEl.classList.add("dark");
+                if (iconEl) iconEl.textContent = "☀️";
+            } else {
+                htmlEl.classList.remove("dark");
+                if (iconEl) iconEl.textContent = "🌙";
+            }
+        }
+
+        function toggleDarkMode() {
+            appState.darkMode = !appState.darkMode;
+            applyDarkMode();
+            saveAppState();
+        }
+
+        function closeModal(modalId) {
+            const el = document.getElementById(modalId);
+            if (el) el.classList.add("hidden");
+        }
+
         function getAllQuestions() {
-            return [...appState.customQuestions, ...DEFAULT_QUESTIONS];
+            return [...(appState.customQuestions || []), ...DEFAULT_QUESTIONS];
         }
 
-        // 연도별 순서 방지 & 전 연도 무작위 혼합 셔플 알고리즘
         function shuffleMixedYears(list) {
-            const pool = [...list];
-            for (let i = pool.length - 1; i > 0; i--) {
+            const arr = [...list];
+            for (let i = arr.length - 1; i > 0; i--) {
                 const j = Math.floor(Math.random() * (i + 1));
-                [pool[i], pool[j]] = [pool[j], pool[i]];
+                [arr[i], arr[j]] = [arr[j], arr[i]];
             }
-            const arranged = [];
-            while (pool.length > 0) {
-                const lastYear = arranged.length > 0 ? arranged[arranged.length - 1].year : null;
-                let pickIdx = pool.findIndex(item => item.year !== lastYear);
-                if (pickIdx === -1) pickIdx = 0;
-                arranged.push(pool.splice(pickIdx, 1)[0]);
+            for (let i = 1; i < arr.length; i++) {
+                if (arr[i].year && arr[i].year === arr[i - 1].year) {
+                    const swapIdx = arr.findIndex((item, idx) => idx > i && item.year !== arr[i - 1].year);
+                    if (swapIdx !== -1) {
+                        [arr[i], arr[swapIdx]] = [arr[swapIdx], arr[i]];
+                    }
+                }
             }
-            return arranged;
+            return arr;
         }
 
-        function calculateDdayText(dateStr) {
-            if (!dateStr) return "D-Day 설정";
-            const target = new Date(dateStr + "T00:00:00");
-            if (isNaN(target.getTime())) return "D-Day 설정";
-            const now = new Date();
-            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-            const diffDays = Math.round((target - today) / (1000 * 60 * 60 * 24));
-            if (diffDays === 0) return "🔥 D-Day 오늘!";
-            if (diffDays > 0) return `시험까지 D-${diffDays}`;
-            return `D+${Math.abs(diffDays)}`;
-        }
-
-        // ==================== 5. 홈 대시보드 렌더링 ====================
         function renderDashboard() {
+            const greetingEl = document.getElementById("header-greeting");
+            const subGreetingEl = document.getElementById("header-sub-greeting");
+            if (greetingEl) greetingEl.textContent = appState.greeting || "오늘도 합격을 향해 화이팅!";
+            if (subGreetingEl) subGreetingEl.textContent = appState.subGreeting || "박유안이 지켜보고있다.";
+
+            const ddayBadge = document.getElementById("dday-badge");
+            if (ddayBadge) {
+                if (appState.examDate) {
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const target = new Date(appState.examDate + "T00:00:00");
+                    const diffDays = Math.ceil((target - today) / (1000 * 60 * 60 * 24));
+                    if (diffDays > 0) ddayBadge.textContent = `시험 D-${diffDays}`;
+                    else if (diffDays === 0) ddayBadge.textContent = "🔥 D-DAY 합격기원!";
+                    else ddayBadge.textContent = `D+${Math.abs(diffDays)}`;
+                } else {
+                    ddayBadge.textContent = "D-Day 설정";
+                }
+            }
+
             const all = getAllQuestions();
-            const total = all.length;
+            const totalCount = all.length;
             const pastCount = all.filter(q => q.sourceType === "기출").length;
             const appliedCount = all.filter(q => q.sourceType !== "기출").length;
             const phCount = all.filter(q => q.subject === "공중보건").length;
             const haCount = all.filter(q => q.subject === "보건행정").length;
 
             const validIds = new Set(all.map(q => q.id));
-            let solvedCount = 0;
-            let correctCount = 0;
-            let wrongCount = 0;
+            const solvedEntries = Object.entries(appState.solvedMap || {}).filter(([id]) => validIds.has(id));
+            const solvedCount = solvedEntries.length;
+            const correctCount = solvedEntries.filter(([, rec]) => rec && rec.isCorrect).length;
+            const wrongCount = solvedEntries.filter(([, rec]) => rec && !rec.isCorrect).length;
+            const bookmarkCount = (appState.bookmarks || []).filter(id => validIds.has(id)).length;
 
-            Object.entries(appState.solvedMap).forEach(([id, record]) => {
-                if (!validIds.has(id)) return;
-                solvedCount++;
-                if (record && record.isCorrect) correctCount++;
-                else wrongCount++;
-            });
-
-            const bookmarkCount = appState.bookmarks.filter(id => validIds.has(id)).length;
             const accuracy = solvedCount > 0 ? Math.round((correctCount / solvedCount) * 100) : 0;
-            const progressPct = total > 0 ? Math.min(100, Math.round((solvedCount / total) * 100)) : 0;
+            const progressPct = totalCount > 0 ? Math.min(100, Math.round((solvedCount / totalCount) * 100)) : 0;
 
-            document.getElementById("header-greeting").textContent = appState.greeting || "오늘도 합격을 향해 화이팅!";
-            document.getElementById("header-sub-greeting").textContent = appState.subGreeting || "박유안이 지켜보고있다.";
-            document.getElementById("dday-badge").textContent = calculateDdayText(appState.examDate);
-
-            document.getElementById("stat-total-questions").textContent = total;
+            document.getElementById("stat-total-questions").textContent = totalCount;
             document.getElementById("stat-breakdown").textContent = `(기출 ${pastCount} · 응용 ${appliedCount})`;
             document.getElementById("stat-accuracy").textContent = `${accuracy}%`;
             document.getElementById("stat-progress-bar").style.width = `${progressPct}%`;
-
             document.getElementById("stat-solved").textContent = solvedCount;
             document.getElementById("stat-correct").textContent = correctCount;
             document.getElementById("stat-wrong").textContent = wrongCount;
             document.getElementById("stat-bookmark").textContent = bookmarkCount;
 
-            document.getElementById("badge-all-count").textContent = `${total}문항`;
+            document.getElementById("badge-all-count").textContent = `${totalCount}문항`;
             document.getElementById("badge-past-count").textContent = `${pastCount}제`;
             document.getElementById("badge-applied-count").textContent = `${appliedCount}제`;
             document.getElementById("badge-ph-count").textContent = `${phCount}문항`;
             document.getElementById("badge-ha-count").textContent = `${haCount}문항`;
         }
 
+        // ==================== 5. 보건행정 최합노트 원문 전체 열람실 렌더링 ====================
+        function highlightNoteText(text, query) {
+            const safe = escapeHtml(String(text || ""));
+            if (!query || !query.trim()) return safe;
+            const escapedQuery = query.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+            const regex = new RegExp(`(${escapedQuery})`, "gi");
+            return safe.replace(regex, "<mark>$1</mark>");
+        }
+
+        function openHaFullNote() {
+            const bar = document.getElementById("ha-note-chapter-bar");
+            if (bar) {
+                bar.innerHTML = "";
+                HA_FULL_NOTE_SECTIONS.forEach(sec => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap hover:border-sky-500 active:scale-95 transition shrink-0";
+                    btn.textContent = `${sec.chapter} (${sec.pages})`;
+                    btn.onclick = () => {
+                        const target = document.getElementById(sec.id);
+                        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+                    };
+                    bar.appendChild(btn);
+                });
+            }
+            renderHaFullNote();
+            showView("view-ha-note");
+        }
+
+        function clearHaNoteSearch() {
+            const input = document.getElementById("ha-note-search-input");
+            if (input) input.value = "";
+            renderHaFullNote();
+        }
+
+        function renderHaFullNote() {
+            const input = document.getElementById("ha-note-search-input");
+            const clearBtn = document.getElementById("btn-ha-note-clear");
+            const countEl = document.getElementById("ha-note-search-count");
+            const listEl = document.getElementById("ha-note-content-list");
+            if (!listEl) return;
+
+            const query = (input ? input.value : "").trim();
+            if (clearBtn) clearBtn.classList.toggle("hidden", !query);
+
+            const qLower = query.toLowerCase();
+            let matchedSections = HA_FULL_NOTE_SECTIONS;
+
+            if (query) {
+                matchedSections = HA_FULL_NOTE_SECTIONS.filter(sec => {
+                    const rawJson = JSON.stringify(sec).toLowerCase();
+                    return rawJson.includes(qLower);
+                });
+                if (countEl) {
+                    countEl.classList.remove("hidden");
+                    countEl.textContent = `'${query}' 검색 결과: ${matchedSections.length}개 단원 일치`;
+                }
+            } else if (countEl) {
+                countEl.classList.add("hidden");
+            }
+
+            listEl.innerHTML = "";
+
+            if (matchedSections.length === 0) {
+                listEl.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center text-xs text-slate-400 border border-slate-200/80 dark:border-slate-800">일치하는 내용이 없습니다. 다른 키워드로 검색해 보세요.</div>`;
+                return;
+            }
+
+            matchedSections.forEach(sec => {
+                const card = document.createElement("article");
+                card.id = sec.id;
+                card.className = "bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4";
+
+                let html = `
+                    <div class="border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300">${escapeHtml(sec.chapter)}</span>
+                            <span class="text-[11px] font-bold text-slate-400">${escapeHtml(sec.pages)}</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900 dark:text-white leading-snug">${highlightNoteText(sec.title, query)}</h3>
+                    </div>
+                `;
+
+                sec.blocks.forEach(block => {
+                    html += `<div class="space-y-2">`;
+                    html += `<h4 class="text-xs font-extrabold text-sky-700 dark:text-sky-300 bg-sky-50/80 dark:bg-sky-950/40 px-3 py-1.5 rounded-xl">${highlightNoteText(block.heading, query)}</h4>`;
+
+                    if (Array.isArray(block.items) && block.items.length > 0) {
+                        html += `<ul class="space-y-1.5 pl-1">`;
+                        block.items.forEach(item => {
+                            html += `<li class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed flex items-start gap-1.5">
+                                <span class="text-sky-500 font-bold shrink-0 mt-0.5">•</span>
+                                <span class="flex-1 whitespace-pre-line">${highlightNoteText(item, query)}</span>
+                            </li>`;
+                        });
+                        html += `</ul>`;
+                    }
+
+                    if (block.table) {
+                        html += `<div class="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-700">
+                            <table class="w-full text-left border-collapse text-[11px]">
+                                <thead>
+                                    <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                                        ${block.table.headers.map(h => `<th class="p-2.5 font-extrabold border-b border-slate-200 dark:border-slate-700">${highlightNoteText(h, query)}</th>`).join("")}
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200/70 dark:divide-slate-800">
+                                    ${block.table.rows.map(row => `
+                                        <tr class="align-top">
+                                            ${row.map((cell, cIdx) => `<td class="p-2.5 leading-relaxed whitespace-pre-line ${cIdx === 0 ? "font-bold text-slate-900 dark:text-white bg-slate-50/60 dark:bg-slate-800/40 w-[30%]" : "text-slate-700 dark:text-slate-300"}">${highlightNoteText(cell, query)}</td>`).join("")}
+                                        </tr>
+                                    `).join("")}
+                                </tbody>
+                            </table>
+                        </div>`;
+                    }
+                    html += `</div>`;
+                });
+
+                card.innerHTML = html;
+                listEl.appendChild(card);
+            });
+        }
+
+        // ==================== 5-B. 공중보건 요약노트 원문 전체 열람실 렌더링 ====================
+        function openPhFullNote() {
+            const bar = document.getElementById("ph-note-chapter-bar");
+            if (bar) {
+                bar.innerHTML = "";
+                PH_FULL_NOTE_SECTIONS.forEach(sec => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/90 dark:border-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 whitespace-nowrap hover:border-emerald-500 active:scale-95 transition shrink-0";
+                    btn.textContent = `${sec.chapter} (${sec.pages})`;
+                    btn.onclick = () => {
+                        const target = document.getElementById(sec.id);
+                        if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+                    };
+                    bar.appendChild(btn);
+                });
+            }
+            renderPhFullNote();
+            showView("view-ph-note");
+        }
+
+        function clearPhNoteSearch() {
+            const input = document.getElementById("ph-note-search-input");
+            if (input) input.value = "";
+            renderPhFullNote();
+        }
+
+        function renderPhFullNote() {
+            const input = document.getElementById("ph-note-search-input");
+            const clearBtn = document.getElementById("btn-ph-note-clear");
+            const countEl = document.getElementById("ph-note-search-count");
+            const listEl = document.getElementById("ph-note-content-list");
+            if (!listEl) return;
+
+            const query = (input ? input.value : "").trim();
+            if (clearBtn) clearBtn.classList.toggle("hidden", !query);
+
+            const qLower = query.toLowerCase();
+            let matchedSections = PH_FULL_NOTE_SECTIONS;
+
+            if (query) {
+                matchedSections = PH_FULL_NOTE_SECTIONS.filter(sec => {
+                    const rawJson = JSON.stringify(sec).toLowerCase();
+                    return rawJson.includes(qLower);
+                });
+                if (countEl) {
+                    countEl.classList.remove("hidden");
+                    countEl.textContent = `'${query}' 검색 결과: ${matchedSections.length}개 단원 일치`;
+                }
+            } else if (countEl) {
+                countEl.classList.add("hidden");
+            }
+
+            listEl.innerHTML = "";
+
+            if (matchedSections.length === 0) {
+                listEl.innerHTML = `<div class="bg-white dark:bg-slate-900 rounded-3xl p-8 text-center text-xs text-slate-400 border border-slate-200/80 dark:border-slate-800">일치하는 내용이 없습니다. 다른 키워드로 검색해 보세요.</div>`;
+                return;
+            }
+
+            matchedSections.forEach(sec => {
+                const card = document.createElement("article");
+                card.id = sec.id;
+                card.className = "bg-white dark:bg-slate-900 rounded-3xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm space-y-4";
+
+                let html = `
+                    <div class="border-b border-slate-100 dark:border-slate-800 pb-3">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">${escapeHtml(sec.chapter)}</span>
+                            <span class="text-[11px] font-bold text-slate-400">${escapeHtml(sec.pages)}</span>
+                        </div>
+                        <h3 class="text-base font-extrabold text-slate-900 dark:text-white leading-snug">${highlightNoteText(sec.title, query)}</h3>
+                    </div>
+                `;
+
+                sec.blocks.forEach(block => {
+                    html += `<div class="space-y-2">`;
+                    html += `<h4 class="text-xs font-extrabold text-emerald-700 dark:text-emerald-300 bg-emerald-50/80 dark:bg-emerald-950/40 px-3 py-1.5 rounded-xl">${highlightNoteText(block.heading, query)}</h4>`;
+
+                    if (Array.isArray(block.items) && block.items.length > 0) {
+                        html += `<ul class="space-y-1.5 pl-1">`;
+                        block.items.forEach(item => {
+                            html += `<li class="text-xs text-slate-700 dark:text-slate-200 leading-relaxed flex items-start gap-1.5">
+                                <span class="text-emerald-500 font-bold shrink-0 mt-0.5">•</span>
+                                <span class="flex-1 whitespace-pre-line">${highlightNoteText(item, query)}</span>
+                            </li>`;
+                        });
+                        html += `</ul>`;
+                    }
+
+                    if (block.table) {
+                        html += `<div class="overflow-x-auto rounded-2xl border border-slate-200/80 dark:border-slate-700">
+                            <table class="w-full text-left border-collapse text-[11px]">
+                                <thead>
+                                    <tr class="bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200">
+                                        ${block.table.headers.map(h => `<th class="p-2.5 font-extrabold border-b border-slate-200 dark:border-slate-700">${highlightNoteText(h, query)}</th>`).join("")}
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-200/70 dark:divide-slate-800">
+                                    ${block.table.rows.map(row => `
+                                        <tr class="align-top">
+                                            ${row.map((cell, cIdx) => `<td class="p-2.5 leading-relaxed whitespace-pre-line ${cIdx === 0 ? "font-bold text-slate-900 dark:text-white bg-slate-50/60 dark:bg-slate-800/40 w-[30%]" : "text-slate-700 dark:text-slate-300"}">${highlightNoteText(cell, query)}</td>`).join("")}
+                                        </tr>
+                                    `).join("")}
+                                </tbody>
+                            </table>
+                        </div>`;
+                    }
+                    html += `</div>`;
+                });
+
+                card.innerHTML = html;
+                listEl.appendChild(card);
+            });
+        }
+
         // ==================== 6. UI 렌더링 & 화면 전환 ====================
         function showView(viewId) {
-            ["view-home", "view-quiz", "view-mock-result", "view-pdf"].forEach(id => {
+            ["view-home", "view-quiz", "view-mock-result", "view-pdf", "view-ha-note", "view-ph-note"].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
                     if (id === viewId) el.classList.remove("hidden");
@@ -2799,7 +3759,8 @@ ${notesContext}
             pageTextCache: {},
             searchQuery: "",
             searchMatches: [],
-            currentMatchIdx: -1
+            currentMatchIdx: -1,
+            textFallbackMode: false
         };
 
         function openPdfDatabase() {
@@ -2937,11 +3898,14 @@ ${notesContext}
                     data: dataCopy,
                     cMapUrl: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/cmaps/",
                     cMapPacked: true,
-                    standardFontDataUrl: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/"
+                    standardFontDataUrl: "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/standard_fonts/",
+                    disableFontFace: true,
+                    useSystemFonts: true
                 });
                 const pdfDoc = await loadingTask.promise;
                 pdfViewerState.pdfDoc = pdfDoc;
                 pdfViewerState.totalPages = pdfDoc.numPages;
+                pdfViewerState.textFallbackMode = false;
 
                 const savedPage = (appState.pdfLastPage && appState.pdfLastPage[pdfViewerState.subject]) || 1;
                 pdfViewerState.currentPage = Math.min(Math.max(1, savedPage), pdfDoc.numPages);
@@ -2957,6 +3921,36 @@ ${notesContext}
                 showToast("PDF 파일을 읽는 중 오류가 발생했습니다.");
                 setPdfUiState("empty");
             }
+        }
+
+        async function togglePdfTextFallback() {
+            if (!pdfViewerState.pdfDoc) return;
+            pdfViewerState.textFallbackMode = !pdfViewerState.textFallbackMode;
+            const canvas = document.getElementById("pdf-render-canvas");
+            const fallbackBox = document.getElementById("pdf-text-fallback-box");
+            const btn = document.getElementById("btn-pdf-text-mode");
+
+            if (pdfViewerState.textFallbackMode) {
+                canvas.classList.add("hidden");
+                fallbackBox.classList.remove("hidden");
+                btn.textContent = "🖼️ 원본 이미지 보기";
+                await renderCurrentPdfTextFallback();
+            } else {
+                fallbackBox.classList.add("hidden");
+                canvas.classList.remove("hidden");
+                btn.textContent = "📝 텍스트 보기";
+                await renderPdfPage(pdfViewerState.currentPage);
+            }
+        }
+
+        async function renderCurrentPdfTextFallback() {
+            const fallbackBox = document.getElementById("pdf-text-fallback-box");
+            if (!pdfViewerState.pdfDoc || !fallbackBox) return;
+            const page = await pdfViewerState.pdfDoc.getPage(pdfViewerState.currentPage);
+            const tc = await page.getTextContent();
+            const lines = tc.items.map(it => it.str || "").join(" ").replace(/\s+/g, " ").trim();
+            fallbackBox.innerHTML = `<div class="font-extrabold text-brand-600 mb-2">[${pdfViewerState.currentPage}페이지 추출 텍스트]</div>` +
+                (lines ? highlightNoteText(lines, pdfViewerState.searchQuery) : "이 페이지는 스캔 이미지로 되어 있어 추출할 텍스트가 없습니다. 상단 '원본 이미지 보기'를 눌러주세요.");
         }
 
         async function renderPdfPage(pageNum) {
@@ -3021,6 +4015,10 @@ ${notesContext}
             document.getElementById("pdf-zoom-level").textContent = `${Math.round(pdfViewerState.zoomScale * 100)}%`;
             document.getElementById("btn-pdf-prev").disabled = (pageNum <= 1);
             document.getElementById("btn-pdf-next").disabled = (pageNum >= pdfViewerState.totalPages);
+
+            if (pdfViewerState.textFallbackMode) {
+                await renderCurrentPdfTextFallback();
+            }
 
             if (!appState.pdfLastPage) appState.pdfLastPage = {};
             appState.pdfLastPage[pdfViewerState.subject] = pageNum;
